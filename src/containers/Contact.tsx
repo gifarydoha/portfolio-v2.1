@@ -1,8 +1,11 @@
 import { contactSection } from '@/lib/content/contact';
 
-import { Button, Wrapper } from '@/components';
+import { Wrapper } from '@/components';
+import { Button } from '@/components/ui/button';
 
 import { getSectionAnimation } from '@/styles/animations';
+
+import Link from 'next/link';
 
 const Contact = () => {
   const { subtitle, title, paragraphs, link } = contactSection;
@@ -21,9 +24,9 @@ const Contact = () => {
         <p key={i}>{paragraph}</p>
       ))}
 
-      <Button type="link" size="lg" href={link} center className="mt-12">
-        Say Hello
-      </Button>
+      <Link href={link}>
+        <Button className="mt-12">Say Hello</Button>
+      </Link>
     </Wrapper>
   );
 };

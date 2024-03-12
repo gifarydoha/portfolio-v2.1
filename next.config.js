@@ -4,6 +4,9 @@ module.exports = {
   images: {
     remotePatterns: [
       {
+        hostname: 'res.cloudinary.com',
+      },
+      {
         protocol: 'https',
         hostname: 'user-images.githubusercontent.com',
         pathname: '/**',

@@ -7,22 +7,25 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "next lint",
-    "lint:fix": "eslint src --fix && yarn format",
-    "prepare": "husky install"
+    "lint:fix": "eslint src --fix && yarn format"
   },
   "dependencies": {
     "-": "^0.0.1",
     "@lottiefiles/react-lottie-player": "^3.5.0",
-    "clsx": "^2.0.0",
+    "@radix-ui/react-slot": "^1.0.2",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
     "framer-motion": "^9.0.3",
-    "husky": "^8.0.3",
     "lint-staged": "^14.0.1",
+    "lucide-react": "^0.349.0",
     "next": "^13.5.3",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-icons": "^5.0.1",
     "save-dev": "^0.0.1-security",
     "sharp": "^0.31.3",
-    "tailwind-merge": "^2.0.0"
+    "tailwind-merge": "^2.2.1",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
     "@iconify/react": "^4.0.1",

@@ -1,5 +1,8 @@
-import { Button, ShowLottie } from '@/components';
+import { ShowLottie } from '@/components';
+import { Button } from '@/components/ui/button';
 import { Layout } from '@/containers';
+
+import Link from 'next/link';
 
 const NotFound = () => {
   return (
@@ -11,9 +14,11 @@ const NotFound = () => {
           page not found
         </p>
 
-        <Button type="link" href="/" size="lg" className="mt-20" sameTab center>
-          go home
-        </Button>
+        <Link href="/">
+          <Button size="lg" className="mt-20">
+            Return to home
+          </Button>
+        </Link>
       </div>
     </Layout>
   );

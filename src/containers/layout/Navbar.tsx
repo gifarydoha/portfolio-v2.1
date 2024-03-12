@@ -4,13 +4,15 @@ import { author } from '@/lib/content/portfolio';
 import useWindowWidth from '@/lib/hooks/use-window-width';
 import { getBreakpointsWidth } from '@/lib/utils/helper';
 
-import { Button, DarkModeButton, Link as CLink, NavButton } from '@/components';
+import { DarkModeButton, Link as CLink, NavButton } from '@/components';
+import { Button } from '@/components/ui/button';
 
 import { fadeIn, slideIn } from '@/styles/animations';
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { RxDownload } from 'react-icons/rx';
 
 /**
  * Hides the navbar while scrolling down
@@ -72,7 +74,7 @@ const NavItem = ({ href, children, onClick, index, delay }: NavItemsProps) => {
 };
 
 const Navbar = () => {
-  const { cta, navLinks } = navbarSection;
+  const { navLinks } = navbarSection;
   const [navbarCollapsed, setNavbarCollapsed] = useState(false);
 
   const windowWidth = useWindowWidth();
@@ -121,22 +123,13 @@ const Navbar = () => {
               </NavItem>
             ))}
 
-            <div className="flex items-center justify-between gap-5 xl:gap-6">
-              {cta && (
-                <Button
-                  type="link"
-                  href={cta.url}
-                  sameTab={cta?.sameTab}
-                  variants={slideIn({
-                    delay: ANIMATION_DELAY + navLinks.length / 10,
-                    direction: 'down',
-                  })}
-                  initial="hidden"
-                  animate="show"
-                >
-                  {cta.title}
+            <div className="flex items-center justify-between gap-5 xl:gap-6 dy">
+              <Link download="resume.pdf" href="/resume.pdf">
+                <Button className="flex justify-center items-center text-[#cdd9e8] dark:text-[#475569] hover:text-accent border-primary py-1">
+                  <RxDownload className="mr-1" size="1.15em" />
+                  Resume
                 </Button>
-              )}
+              </Link>
               <DarkModeButton
                 onClick={() => setNavbarCollapsed(false)}
                 variants={slideIn({

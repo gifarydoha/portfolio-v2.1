@@ -1,16 +1,17 @@
 'use client';
 import { aboutSection } from '@/lib/content/about';
 import { author } from '@/lib/content/portfolio';
-import { getId } from '@/lib/utils/helper';
 
-import { AuthorImage, Link, ListItem, Wrapper } from '@/components';
+import { AuthorImage, Link, Wrapper } from '@/components';
+import { Button } from '@/components/ui/button';
 
 import { getSectionAnimation } from '@/styles/animations';
 
 import { useEffect, useState } from 'react';
+import { RxDownload } from 'react-icons/rx';
 
 const About = () => {
-  const { title, img, list } = aboutSection;
+  const { title, img } = aboutSection;
   // To avoid hydration error
   const [domLoaded, setDomLoaded] = useState(false);
 
@@ -18,42 +19,43 @@ const About = () => {
     setDomLoaded(true);
   }, []);
 
+  //  { console.log(aboutSection)}
+
   return domLoaded ? (
     <Wrapper id="about" {...getSectionAnimation}>
       <h2 className="heading-secondary">{title}</h2>
       <main className="flex flex-col items-center gap-16 lg:items-start lg:flex-row">
-        <div className="space-y-4 lg:w-3/5">
+        <div className="order-last lg:order-first space-y-4 lg:w-3/5">
           <p>
-            Hi, my name is Vatsal Singh, an artist as well as crazy full stack
-            web developer who wants to explore every tech stack.
+            Hi, my name is Abu Jar Gifary Doha, I am enthusiastic about creating
+            visually appealing and user-friendly web applications.
           </p>
           <p>
-            Fast-forward to today, and I’ve had the privilege of working at a
-            start-up -{' '}
-            <Link
-              href="https://www.pixelwand.live/"
-              target="_blank"
-              className="text-accent"
-            >
-              Pixelwand
+            As an ambitious full-stack web developer, I want to explore every
+            tech stack. <br />I specialize in building responsive web
+            applications using modern technologies such as React.js, Next.js,
+            Express.js, TailwindCSS and MongoDB.
+          </p>
+          <p>
+            I love coding and enjoy collaborating with cross-functional teams to
+            deliver high-quality web applications. Let's connect to discuss your
+            next project.
+          </p>
+          <div className="flex items-center justify-start space-x-4 lg:space-x-6 pt-6">
+            {/* <Button className="flex justify-center items-center">
+              View Projects
+              <RxArrowRight className="ml-1" size="1.5rem" />
+            </Button> */}
+            <Link download="resume.pdf" href="/resume.pdf">
+              <Button
+                variant="default"
+                className="flex justify-center items-center dark:text-[#475569] text-[#cdd9e8] hover:text-accent border-primary"
+              >
+                <RxDownload className="mr-1" size="1.5em" />
+                Resume
+              </Button>
             </Link>
-            .
-          </p>
-          <p>
-            My main focus these days is learning mobile development and finding
-            a decent job.
-          </p>
-
-          {list && (
-            <>
-              <p>{list.title}</p>
-              <ul className="grid w-2/3 grid-cols-2 gap-1 text-sm">
-                {list.items.map((item) => (
-                  <ListItem key={getId()}>{item}</ListItem>
-                ))}
-              </ul>
-            </>
-          )}
+          </div>
         </div>
         <AuthorImage src={img} alt={author.name} />
       </main>
