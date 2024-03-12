@@ -71,7 +71,7 @@ const Hero = () => {
         {specialText}
       </motion.p>
 
-      {cta && (
+      {/* {cta && (
         <Button
           size="lg"
           type="link"
@@ -86,7 +86,7 @@ const Hero = () => {
         >
           {cta.title}
         </Button>
-      )}
+      )} */}
     </Wrapper>
   );
 };

@@ -30,31 +30,52 @@ const FeaturedProject = ({
       )}
       {...rest}
     >
-      <div
-        className={cn(
-          'w-full lg:max-w-[60%] absolute inset-0 h-full -z-20 lg:z-0 lg:object-contain rounded overflow-hidden shadow-2xl group',
-
-          align === 'left' && 'ml-auto'
-        )}
+      <Link
+        href={`${url}`}
+        target="_blank"
+        className="absolute inset-0 z-50 block bg-transparent"
       >
-        <Image
-          src={img}
-          alt={name}
-          width={720}
-          height={480}
-          className="h-full w-full object-cover duration-200 group-hover:scale-105 transition-transform"
-          placeholder="blur"
-          blurDataURL={blurImageURL}
-        />
-        <Link
-          href={`${url}`}
-          target="_blank"
-          className="absolute inset-0 z-50 block bg-transparent"
-        />
-      </div>
+        {/* mobile view */}
+        <div className="absolute bottom-0 z-40 left-0 right-0 lg:hidden">
+          <div className="space-y-1 bg-gradient-to-t from-black/80 group-hover:from-accent group-focus:from-accent">
+            <p className="heading-tertiary !text-white hover:text-accent">
+              {name}
+            </p>
+            <p className="text-dark-1">{description}</p>
+            <p
+              className={cn(
+                'pb-2 lg:hidden font-mono text-[10px] text-sky-400 justify-center capitalize flex flex-wrap gap-2 items-center',
+                align === 'left'
+              )}
+            >
+              {tags.map((tag) => (
+                <span key={tag.replaceAll(' ', '')}>{tag}</span>
+              ))}
+            </p>
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            'w-full lg:max-w-[60%] absolute inset-0 h-full -z-20 lg:z-0 lg:object-contain rounded overflow-hidden shadow-2xl group',
+
+            align === 'left' && 'ml-auto'
+          )}
+        >
+          <Image
+            src={img}
+            alt={name}
+            width={720}
+            height={480}
+            className="h-full w-full object-cover duration-200 group-hover:scale-105 transition-transform"
+            placeholder="blur"
+            blurDataURL={blurImageURL}
+          />
+        </div>
+      </Link>
       <div
         className={cn(
-          'lg:max-w-[45%] space-y-2 lg:space-y-5 w-full h-full p-5 lg:p-0',
+          'lg:max-w-[40%] space-y-2 lg:space-y-5 w-full h-full p-5 lg:p-0',
           'absolute lg:top-1/2 lg:-translate-y-1/2 lg:right-0',
           'lg:h-auto left-0 lg:left-auto top-0 right-auto lg:bg-none lg:text-inherit',
           'flex flex-col justify-end',
@@ -84,7 +105,7 @@ const FeaturedProject = ({
               align === 'right' && 'ml-auto'
             )}
           >
-            <p className="text-dark-1">{description}</p>
+            <p className="text-dark-1 text-sm xl:text-base">{description}</p>
             <div className="text-xs hidden lg:block capitalize font-mono text-accent my-3 lg:my-2 lg:mt-3">
               tasks / achievements
             </div>
