@@ -20,20 +20,23 @@ export const author = {
 };
 
 export const seoData = {
-  title: 'Abu Jar Gifary Doha | Front-End Developer',
+  title: 'Abu Jar Gifary Doha | Full-stack Developer',
   description:
-    'Abu Jar Gifary Doha is a front-end developer who specializes in building (and occasionally designing) exceptional visual interfaces.',
+    'Abu Jar Gifary Doha is a full-stack developer who specializes in building (and occasionally designing) exceptional visual interfaces.',
   author: author.name,
   image:
-    'https://user-images.githubusercontent.com/68834718/217467445-0b0d2d63-f8ad-4702-8474-814eb2cbb3be.png',
+    'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710219836/Portfolio%20Images/an2jn518dn42gnswm4ts.webp',
   url: 'https://doha.vercel.app/',
   keywords: [
     'Doha',
     'Abu Jar Gifary Doha',
+    'doha0',
     '@doha0',
     'abujargifarydoha',
     'Portfolio',
     'doha Portfolio ',
     'Abu Jar Gifary Doha Portfolio',
+    'gifary doha',
+    'abu jar',
   ],
 };
