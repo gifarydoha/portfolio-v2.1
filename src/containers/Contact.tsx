@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { getSectionAnimation } from '@/styles/animations';
 
 import Link from 'next/link';
+import { MdOutlineWavingHand } from 'react-icons/md';
 
 const Contact = () => {
   const { subtitle, title, paragraphs, link } = contactSection;
@@ -25,7 +26,10 @@ const Contact = () => {
       ))}
 
       <Link href={link}>
-        <Button className="mt-12">Say Hello</Button>
+        <Button variant="default" className="mt-12 font-medium hover:text-accent">
+          Say Hello
+          <MdOutlineWavingHand className="ml-2" size="1.5em" color="#38bdf8" />
+        </Button>
       </Link>
     </Wrapper>
   );

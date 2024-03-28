@@ -8,7 +8,7 @@ export const contactSection: ContactSectionType = {
   subtitle: "what's next",
   paragraphs: [
     'I’m currently looking for a job or any new opportunities.',
-    'Whether you have a project to discuss or just want to say hi, my inbox is open for all!',
+    'Whether you have a project to discuss or just want to say hello, my inbox is always open!',
   ],
   link: `mailto:${author.email}`,
 };
