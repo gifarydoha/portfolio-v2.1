@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { getSectionAnimation } from '@/styles/animations';
 
 import { useEffect, useState } from 'react';
-import { RxDownload } from 'react-icons/rx';
+import { RxArrowRight, RxDownload } from 'react-icons/rx';
 
 const About = () => {
   const { title, img } = aboutSection;
@@ -43,9 +43,9 @@ const About = () => {
           </p>
           <div className="flex items-center justify-start space-x-4 lg:space-x-6 pt-6">
             {/* <Button className="flex justify-center items-center">
-              View Projects
-              <RxArrowRight className="ml-1" size="1.5rem" />
+              
             </Button> */}
+
             <Link download="resume.pdf" href="/resume.pdf">
               <Button
                 variant="default"
@@ -53,6 +53,16 @@ const About = () => {
               >
                 <RxDownload className="mr-1" size="1.5em" />
                 Resume
+              </Button>
+            </Link>
+
+            <Link href="/#projects">
+              <Button
+                variant="outline"
+                className="flex justify-center items-center text-[#475569] dark:text-[#cdd9e8] hover:text-accent border-primary"
+              >
+                View Projects
+                <RxArrowRight className="ml-1" size="1.5rem" />
               </Button>
             </Link>
           </div>
