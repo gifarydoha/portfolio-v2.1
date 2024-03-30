@@ -7,9 +7,9 @@
 import { StringKeyValueType } from '../types';
 
 export const socialLinks: StringKeyValueType = {
-  facebook: 'https://www.facebook.com/abujargifarydoha',
-  github: 'https://github.com/Doha0',
-  linkedin: 'https://www.linkedin.com/in/doha0/',
+  facebook: 'https://www.facebook.com/gifarydoha',
+  github: 'https://github.com/gifarydoha',
+  linkedin: 'https://www.linkedin.com/in/gifarydoha/',
   // instagram: 'https://www.instagram.com/doha',
   // twitter: 'https://twitter.com/doha',
 };
