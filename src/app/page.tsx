@@ -1,6 +1,7 @@
 import {
   About,
   Contact,
+  Experience,
   FeaturedProjects,
   Hero,
   Layout,
@@ -23,7 +24,7 @@ const Home: NextPage = () => {
         <Hero />
         <About />
         <Skills />
-        {/* <Experience /> */}
+        <Experience />
         <FeaturedProjects />
         <Projects />
         <Contact />

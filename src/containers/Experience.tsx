@@ -12,7 +12,9 @@ const Experience = () => {
       className="max-w-3xl py-32 mx-auto"
       {...getSectionAnimation}
     >
-      <h2 className="heading-secondary">{experienceSection.title}</h2>
+      <h2 className="heading-secondary whitespace-nowrap">
+        {experienceSection.title}
+      </h2>
       <TabList experiences={experienceSection.experiences} />
     </motion.section>
   );
