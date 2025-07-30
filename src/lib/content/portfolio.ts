@@ -16,7 +16,7 @@ export const socialLinks: StringKeyValueType = {
 
 export const author = {
   name: 'Doha',
-  email: 'abu.jardoha@gmail.com',
+  email: 'gifarydoha@gmail.com',
 };
 
 export const seoData = {
