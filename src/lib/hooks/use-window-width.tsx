@@ -3,14 +3,12 @@ import { useEffect, useState } from 'react';
 const useWindowWidth = () => {
   const [windowWidth, setWindowWidth] = useState(0);
 
-  if (typeof window !== 'undefined') {
-    window.addEventListener('resize', () => {
-      setWindowWidth(window.innerWidth);
-    });
-  }
-
   useEffect(() => {
-    setWindowWidth(window.innerWidth);
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    handleResize(); // Set initial width
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   return windowWidth;

@@ -1,11 +1,11 @@
 import { ProjectsSectionType } from '@/lib/types/sections';
-import { getId } from '@/lib/utils/helper';
+import { getDeterministicId } from '@/lib/utils/helper';
 
 export const projectsSection: ProjectsSectionType = {
   title: 'Other Projects',
   projects: [
     {
-      id: getId(),
+      id: getDeterministicId('Silver Sports'),
       name: 'Silver Sports',
       url: 'https://silver-sports.web.app/',
       repo: 'https://github.com/gifarydoha/silver-sports',
@@ -15,7 +15,7 @@ export const projectsSection: ProjectsSectionType = {
     },
 
     {
-      id: getId(),
+      id: getDeterministicId('Toy Tronic'),
       name: 'Toy Tronic',
       url: 'https://toy-tronic.web.app/',
       repo: 'https://github.com/gifarydoha/ToyTronic',
@@ -24,7 +24,7 @@ export const projectsSection: ProjectsSectionType = {
       tags: ['React', 'Tailwind'],
     },
     {
-      id: getId(),
+      id: getDeterministicId('Delight Chef'),
       name: 'Delight Chef',
       url: 'https://delight-chef.web.app/',
       repo: 'https://github.com/gifarydoha/Delight-chef',
@@ -34,7 +34,7 @@ export const projectsSection: ProjectsSectionType = {
     },
 
     {
-      id: getId(),
+      id: getDeterministicId('G3-Architect'),
       name: 'G3-Architect',
       url: 'https://gifarydoha.github.io/g3-architects/index.html',
       repo: 'https://github.com/gifarydoha/g3-architects',
@@ -43,7 +43,7 @@ export const projectsSection: ProjectsSectionType = {
       tags: ['Nextjs', 'Sass'],
     },
     {
-      id: getId(),
+      id: getDeterministicId('Ama-zone'),
       name: 'Ama-zone',
       url: 'https://gifarydoha-ama-zone.netlify.app/',
       repo: 'https://github.com/gifarydoha/amazone-clone-app',
@@ -52,7 +52,7 @@ export const projectsSection: ProjectsSectionType = {
       tags: ['React', 'Sass'],
     },
     {
-      id: getId(),
+      id: getDeterministicId('Tropical Destination'),
       name: 'Tropical Destination',
       url: 'https://tropical-destination.netlify.app/',
       repo: 'https://github.com/gifarydoha/Tropical_Destination',

@@ -14,11 +14,15 @@ const Cursor = ({ className = '' }: Props) => {
   }, []);
 
   const addEventListeners = () => {
-    document.addEventListener('mousemove', onMouseMove);
+    if (typeof window !== 'undefined') {
+      document.addEventListener('mousemove', onMouseMove);
+    }
   };
 
   const removeEventListeners = () => {
-    document.removeEventListener('mousemove', onMouseMove);
+    if (typeof window !== 'undefined') {
+      document.removeEventListener('mousemove', onMouseMove);
+    }
   };
 
   const onMouseMove = (e: MouseEvent) => {

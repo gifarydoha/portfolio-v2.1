@@ -27,12 +27,7 @@ export default function ThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(
-    typeof window !== 'undefined' &&
-      JSON.parse(localStorage.getItem('darkMode') || 'true')
-      ? true
-      : false
-  );
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(true); // Default to true to match SSR
 
   const toggle = useCallback(() => {
     setIsDarkMode((prev) => !prev);
@@ -47,11 +42,31 @@ export default function ThemeProvider({
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    if (typeof window !== 'undefined') {
+      // Check localStorage on mount
+      const stored = localStorage.getItem('darkMode');
+      if (stored !== null) {
+        const storedValue = JSON.parse(stored);
+        setIsDarkMode(storedValue);
+        // Apply the stored preference immediately
+        if (storedValue) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+      // If no localStorage, keep the default dark mode (already applied by no-flash script)
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
+      if (isDarkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
     }
   }, [isDarkMode]);
 

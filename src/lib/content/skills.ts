@@ -1,11 +1,11 @@
 import { SkillsSectionType } from '@/lib/types/sections'
-import { getId } from '@/lib/utils/helper'
+import { getDeterministicId } from '@/lib/utils/helper'
 
 export const skillsSection: SkillsSectionType = {
     title: 'what i do',
     skills: [
     {
-        id: getId(),
+        id: getDeterministicId('full stack development'),
         title: 'full stack development',
         // animation lottie file: https://lottiefiles.com/
         lottie: {
@@ -40,7 +40,7 @@ export const skillsSection: SkillsSectionType = {
         ],
     },
     {
-        id: getId(),
+        id: getDeterministicId('UI/UX designing'),
         title: 'UI/UX designing',
         lottie: {
         light: '/lotties/web-designer-light.json',

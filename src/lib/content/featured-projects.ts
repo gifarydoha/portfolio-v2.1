@@ -1,21 +1,21 @@
 import { FeaturedProjectsSectionType } from '@/lib/types/sections';
-import { getId } from '@/lib/utils/helper';
+import { getDeterministicId } from '@/lib/utils/helper';
 
 const featuredProjectsSection: FeaturedProjectsSectionType = {
   title: 'Recent projects',
   projects: [
     {
-      id: getId(),
-      name: 'Seasky',
-      description: 'Seasky is Bangladesh based tailoring company',
+      id: getDeterministicId('Suitshop'),
+      name: 'Suitshop',
+      description: 'Suitshop is Bangladesh based tailoring company',
       tasks:
         'I strategically planned project milestones, led a cross-functional team, established a design system, developed the website, and integrated order processing.',
-      url: 'https://seasky1.vercel.app/',
+      url: 'https://suitshop.vercel.app/',
       img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710149097/Portfolio%20Images/Project-images/bus8qxxrnzdqdchhb6up.webp',
       tags: ['TailwindCSS', 'ReactJS', 'Redux', 'ExpressJS'],
     },
     {
-      id: getId(),
+      id: getDeterministicId('Galaxy Meet'),
       name: 'Galaxy Meet',
       description: 'Galaxy Meet is an online meeting application',
       tasks:

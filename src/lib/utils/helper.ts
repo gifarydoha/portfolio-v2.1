@@ -27,7 +27,23 @@ export const getBreakpointsWidth = (breakpoint: BreakpointType) => {
  * @returns {String} Unique id format id123..
  */
 
-export const getId = () => `id${Math.random().toString(16).slice(2)}`;
+let idCounter = 0;
+export const getId = () => `id${(idCounter++).toString(16)}`;
+
+/**
+ * Returns a deterministic id based on content
+ * @param content - The content to generate id from
+ * @returns {String} Unique id format id123..
+ */
+export const getDeterministicId = (content: string) => {
+  let hash = 0;
+  for (let i = 0; i < content.length; i++) {
+    const char = content.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  return `id${Math.abs(hash).toString(16)}`;
+};
 
 /**
  * Returns the projects by sorting them by year (descending)

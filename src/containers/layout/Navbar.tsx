@@ -30,6 +30,8 @@ const hideNavWhileScrolling = ({
   offset?: number;
   when: boolean;
 }) => {
+  if (typeof window === 'undefined') return;
+  
   const nav = document.getElementById(id);
   if (!nav) return;
 

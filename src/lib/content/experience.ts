@@ -10,10 +10,9 @@ export const experienceSection: ExperienceSectionType = {
       started: 'Feb 2025',
       upto: 'present',
       tasks: [
-        'Implemented UI components with ReactJS & Next.js, & Tailwind CSS.',
-        'Created and maintained design systems that separates design logic.',
-        'Understanding client needs and proposing effective solutions, which also involves strategising and planning.',
-        'Lead a cross-functional team of developers and designers in the creation of a SaaS product.',
+        'Crafted pixel-perfect, responsive user interfaces with ReactJS, Next.js, and Tailwind CSS, ensuring seamless experiences across all devices.',
+        'Collaborated closely with UI/UX designers and backend developers to build and scale a robust design system for a large-scale medical application.',
+        'Led and inspired a cross-functional team of designers, driving innovative solutions and delivering high-impact products on time.',
       ],
     },
     {
@@ -28,19 +27,6 @@ export const experienceSection: ExperienceSectionType = {
         'Collaborated with backend developers for seamless frontend integration to achieve goals.',
       ],
     },
-    // ,
-    // {
-    //   company: 'webnetics',
-    //   companyUrl: 'https://webnetic.vercel.app/',
-    //   role: 'frontend developer',
-    //   started: 'june 2022',
-    //   upto: 'january 2023',
-    //   tasks: [
-    //     'Built static frontend UI from the ground up using Next.js and Figma handover designs.',
-    //     'Architected the folder structure and initial setup of the app.',
-    //     'Reviewed and approved multiple Pull requests.',
-    //     'Worked remotely with a distributed team from around the globe, collaborating closely using screen-sharing.',
-    //   ],
-    // },
+  
   ],
 };

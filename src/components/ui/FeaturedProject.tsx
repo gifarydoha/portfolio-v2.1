@@ -49,7 +49,7 @@ const FeaturedProject = ({
               )}
             >
               {tags.map((tag) => (
-                <span key={tag.replaceAll(' ', '')}>{tag}</span>
+                <span key={tag}>{tag}</span>
               ))}
             </p>
           </div>
@@ -120,7 +120,7 @@ const FeaturedProject = ({
           )}
         >
           {tags.map((tag) => (
-            <span key={tag.replaceAll(' ', '')}>{tag}</span>
+            <span key={tag}>{tag}</span>
           ))}
         </p>
 
