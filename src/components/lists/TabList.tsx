@@ -23,7 +23,7 @@ const TabList = ({ experiences }: Props) => {
   const sliderStyle =
     windowWidth <= sm
       ? {
-          left: `calc(${activeExperience}*120px)`,
+          left: `calc(${activeExperience}*144px)`,
         }
       : {
           top: `calc(${activeExperience}*2.5rem)`,
@@ -36,7 +36,7 @@ const TabList = ({ experiences }: Props) => {
         {experiences.map(({ company }, i) => (
           <button
             key={getDeterministicId(company + i)}
-            className={`h-10 min-w-[120px] whitespace-nowrap sm:w-auto sm:px-4 sm:!text-left capitalize hover:bg-accent-light hover:text-accent focus:outline-none focus:bg-accent-light focus:text-accent ${
+            className={`h-10 mr-1 sm:mr-0 min-w-[120px] whitespace-nowrap sm:w-auto px-2 sm:px-4 sm:!text-left capitalize hover:bg-accent-light hover:text-accent focus:outline-none focus:bg-accent-light focus:text-accent ${
               i === activeExperience ? 'text-accent' : ''
             }`}
             onClick={() => setActiveExperience(i)}
@@ -48,7 +48,7 @@ const TabList = ({ experiences }: Props) => {
         <div className="absolute h-0.5 w-full sm:w-0.5 sm:h-full rounded-full bottom-0 sm:inset-0 left-0 bg-dark-3"></div>
         <div
           style={sliderStyle}
-          className="absolute h-0.5 w-[120px] sm:w-0.5 sm:h-10 rounded-full bg-accent bottom-0 left-0 sm:inset-0 transition-all duration-250 delay-100 in-scroll"
+          className="absolute h-0.5 w-[140px] px-2 sm:px-0 mr-2 sm:mr-0 sm:w-0.5 sm:h-10 rounded-full bg-accent bottom-0 left-0 sm:inset-0 transition-all duration-250 delay-100 in-scroll"
         ></div>
       </div>
 

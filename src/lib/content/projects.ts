@@ -11,9 +11,18 @@ export const projectsSection: ProjectsSectionType = {
       repo: 'https://github.com/gifarydoha/silver-sports',
       img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710140846/Portfolio%20Images/Project-images/wyhmqiipgd2slyxs6lco.webp',
       year: 2023,
-      tags: ['CSS Animations', 'Sass'],
+      tags: ['CSS Animations', 'React'],
     },
 
+    {
+      id: getDeterministicId('Farvest'),
+      name: 'Farvest',
+      url: 'https://farvest.vercel.app/',
+      repo: 'https://github.com/gifarydoha/farvest-client',
+      img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1754017835/Portfolio%20Images/Project-images/farvest_frccwg.webp',
+      year: 2024,
+      tags: ['Tailwind', 'Nextjs', 'NextAuth'],
+    },
     {
       id: getDeterministicId('Toy Tronic'),
       name: 'Toy Tronic',
