@@ -5,16 +5,6 @@ export const projectsSection: ProjectsSectionType = {
   title: 'Other Projects',
   projects: [
     {
-      id: getDeterministicId('Silver Sports'),
-      name: 'Silver Sports',
-      url: 'https://silver-sports.web.app/',
-      repo: 'https://github.com/gifarydoha/silver-sports',
-      img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710140846/Portfolio%20Images/Project-images/wyhmqiipgd2slyxs6lco.webp',
-      year: 2023,
-      tags: ['CSS Animations', 'React'],
-    },
-
-    {
       id: getDeterministicId('Farvest'),
       name: 'Farvest',
       url: 'https://farvest.vercel.app/',
@@ -22,6 +12,24 @@ export const projectsSection: ProjectsSectionType = {
       img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1754017835/Portfolio%20Images/Project-images/farvest_frccwg.webp',
       year: 2024,
       tags: ['Tailwind', 'Nextjs', 'NextAuth'],
+    },
+    {
+      id: getDeterministicId('Project Manager Portfolio'),
+      name: 'Manager Portfolio Landing',
+      url: 'https://manager-portfolio-doha.vercel.app/',
+      repo: 'https://github.com/gifarydoha/manager-portfolio',
+      img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1754028577/Portfolio%20Images/Project-images/manager-portfolio-about_e2k5zn.webp',
+      year: 2024,
+      tags: ['Tailwind', 'Nextjs', 'Framer Motion'],
+    },
+    {
+      id: getDeterministicId('Silver Sports'),
+      name: 'Silver Sports',
+      url: 'https://silver-sports.web.app/',
+      repo: 'https://github.com/gifarydoha/silver-sports',
+      img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710140846/Portfolio%20Images/Project-images/wyhmqiipgd2slyxs6lco.webp',
+      year: 2023,
+      tags: ['CSS Animations', 'React'],
     },
     {
       id: getDeterministicId('Toy Tronic'),
