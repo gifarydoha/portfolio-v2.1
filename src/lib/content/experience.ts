@@ -16,7 +16,7 @@ export const experienceSection: ExperienceSectionType = {
       ],
     },
     {
-      company: 'JRK International Ltd',
+      company: 'JRK International',
       companyUrl: 'https://jrkint.com/',
       role: 'Junior Software Developer',
       started: 'May 2024',

@@ -18,12 +18,14 @@ const Wrapper = ({
   ...rest
 }: Props & MotionProps) => {
   if (animate) {
-    const MotionTag = motion(as);
-
     return (
-      <MotionTag id={id} className={`py-24 md:py-32 ${className}`} {...rest}>
+      <motion.section
+        id={id}
+        className={`py-24 md:py-32 ${className}`}
+        {...rest}
+      >
         {children}
-      </MotionTag>
+      </motion.section>
     );
   }
 

@@ -3,12 +3,11 @@ import { Icon } from '@iconify/react';
 import { motion, MotionProps } from 'framer-motion';
 import Image from 'next/image';
 
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 import { ProjectType } from '@/lib/types';
 import { blurImageURL } from '@/lib/utils/config';
 
 import { Button } from '@/components/ui/button';
-
-import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 const ProjectCard = ({
   name,

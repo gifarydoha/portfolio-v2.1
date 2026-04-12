@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
 import { RxArrowRight, RxDownload } from 'react-icons/rx';
 
 import { aboutSection } from '@/lib/content/about';
 import { author } from '@/lib/content/portfolio';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 import { AuthorImage, Link, Wrapper } from '@/components';
 import { Button } from '@/components/ui/button';
@@ -13,13 +13,7 @@ import { getSectionAnimation } from '@/styles/animations';
 const About = () => {
   const { title, img } = aboutSection;
   // To avoid hydration error
-  const [domLoaded, setDomLoaded] = useState(false);
-
-  useEffect(() => {
-    setDomLoaded(true);
-  }, []);
-
-  //  { console.log(aboutSection)}
+  const domLoaded = useHasMounted();
 
   return domLoaded ? (
     <Wrapper id="about" {...getSectionAnimation}>

@@ -22,12 +22,26 @@ const initialState = {
 
 const ThemeContext = createContext(initialState);
 
+/**
+ * Read localStorage synchronously during useState initialization.
+ * This avoids calling setState inside useEffect (react-hooks/set-state-in-effect).
+ */
+function getInitialDarkMode(): boolean {
+  if (typeof window === 'undefined') return true;
+  const stored = localStorage.getItem('darkMode');
+  if (stored !== null) {
+    return JSON.parse(stored);
+  }
+  return true; // Default to dark mode
+}
+
 export default function ThemeProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(true); // Default to true to match SSR
+  // Lazy initializer reads localStorage on first render — no useEffect needed
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(getInitialDarkMode);
 
   const toggle = useCallback(() => {
     setIsDarkMode((prev) => !prev);
@@ -41,24 +55,7 @@ export default function ThemeProvider({
     setIsDarkMode(false);
   }, []);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      // Check localStorage on mount
-      const stored = localStorage.getItem('darkMode');
-      if (stored !== null) {
-        const storedValue = JSON.parse(stored);
-        setIsDarkMode(storedValue);
-        // Apply the stored preference immediately
-        if (storedValue) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      }
-      // If no localStorage, keep the default dark mode (already applied by no-flash script)
-    }
-  }, []);
-
+  // Sync to localStorage and DOM class — only side effects, no setState
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('darkMode', JSON.stringify(isDarkMode));

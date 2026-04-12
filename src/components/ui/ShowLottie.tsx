@@ -1,6 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 const Player = dynamic(
   () => import('@lottiefiles/react-lottie-player').then((mod) => mod.Player),
@@ -13,11 +14,7 @@ type Props = {
 };
 
 const ShowLottie = ({ path, className = '' }: Props) => {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const isClient = useHasMounted();
 
   if (!isClient) {
     return (
