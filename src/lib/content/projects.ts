@@ -4,13 +4,31 @@ import { getDeterministicId } from '@/lib/utils/helper';
 export const projectsSection: ProjectsSectionType = {
   title: 'Other Projects',
   projects: [
+    // {
+    //   id: getDeterministicId('ShopOur'),
+    //   name: 'ShopOur',
+    //   url: 'https://shopour.sale/',
+    //   repo: 'https://shopour.sale/',
+    //   img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/q_auto/f_auto/v1776023862/Portfolio%20Images/Project-images/shopour.sale_cjpiiz.webp',
+    //   year: 2026,
+    //   tags: ['Tailwind', 'Nextjs', 'Zustand', 'TanStack Query'],
+    // },
+    // {
+    //   id: getDeterministicId('IdolDreamHomes'),
+    //   name: 'Idol Dream Homes',
+    //   url: 'https://idoldreamhomes.com/',
+    //   repo: 'https://idoldreamhomes.com/',
+    //   img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/q_auto/f_auto/v1776023861/Portfolio%20Images/Project-images/idoldreamhomes.com_tv22lg.webp',
+    //   year: 2025,
+    //   tags: ['Tailwind', 'Nextjs'],
+    // },
     {
       id: getDeterministicId('Farvest'),
       name: 'Farvest',
       url: 'https://farvest.vercel.app/',
       repo: 'https://github.com/gifarydoha/farvest-client',
       img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1754017835/Portfolio%20Images/Project-images/farvest_frccwg.webp',
-      year: 2024,
+      year: 2025,
       tags: ['Tailwind', 'Nextjs', 'NextAuth'],
     },
     {
@@ -21,6 +39,15 @@ export const projectsSection: ProjectsSectionType = {
       img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1754028577/Portfolio%20Images/Project-images/manager-portfolio-about_e2k5zn.webp',
       year: 2024,
       tags: ['Tailwind', 'Nextjs', 'Framer Motion'],
+    },
+     {
+      id: getDeterministicId('Galaxy Meet'),
+      name: 'Galaxy Meet',
+      url: 'https://galaxy-meeting-app.web.app/',
+      repo: 'https://galaxy-meeting-app.web.app/',
+      img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710153276/Portfolio%20Images/Project-images/uws8lsuzbloxku2yznzm.webp',
+      year: 2024,
+      tags: ['TailwindCSS', 'ReactJS', 'Redux', 'ExpressJS'],
     },
     {
       id: getDeterministicId('Silver Sports'),

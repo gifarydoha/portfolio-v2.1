@@ -15,15 +15,25 @@ const featuredProjectsSection: FeaturedProjectsSectionType = {
       tags: ['TailwindCSS', 'ReactJS', 'Redux', 'ExpressJS'],
     },
     {
-      id: getDeterministicId('Galaxy Meet'),
-      name: 'Galaxy Meet',
-      description: 'Galaxy Meet is an online meeting application',
+      id: getDeterministicId('DCSAlumni'),
+      name: 'DCS Alumni',
+      description: 'Dhaka Collegiate School Alumni Association is an online alumni platform',
       tasks:
-        'Lead frontend team to create eye pleasing ui, Implemented authentication, created UI components in the Dashboard, and Managed user data using Redux.',
-      url: 'https://galaxy-meeting-app.web.app/',
-      img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710153276/Portfolio%20Images/Project-images/uws8lsuzbloxku2yznzm.webp',
-      tags: ['TailwindCSS', 'ReactJS', 'Redux', 'ExpressJS', 'WebRTC'],
+        'Developed interactive admin dashboard, user profile, social connection, event management and other interfaces using HTML, CSS, and pure JavaScript.',
+      url: 'https://dcs-alumni.org/',
+      img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/q_auto/f_auto/v1776021597/Portfolio%20Images/Project-images/dcs-alumni.org_jbdbpz.webp',
+      tags: ['TailwindCSS', 'Vanilla JS', 'JQuery'],
     },
+    // {
+    //   id: getDeterministicId('Galaxy Meet'),
+    //   name: 'Galaxy Meet',
+    //   description: 'Galaxy Meet is an online meeting application',
+    //   tasks:
+    //     'Lead frontend team to create eye pleasing ui, Implemented authentication, created UI components in the Dashboard, and Managed user data using Redux.',
+    //   url: 'https://galaxy-meeting-app.web.app/',
+    //   img: 'https://res.cloudinary.com/dpeoxmblg/image/upload/v1710153276/Portfolio%20Images/Project-images/uws8lsuzbloxku2yznzm.webp',
+    //   tags: ['TailwindCSS', 'ReactJS', 'Redux', 'ExpressJS', 'WebRTC'],
+    // },
   ],
 };
 
