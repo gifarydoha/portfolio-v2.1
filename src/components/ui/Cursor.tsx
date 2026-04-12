@@ -9,25 +9,17 @@ const Cursor = ({ className = '' }: Props) => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    addEventListeners();
-    return () => removeEventListeners();
-  }, []);
+    if (typeof window === 'undefined') return;
 
-  const addEventListeners = () => {
-    if (typeof window !== 'undefined') {
-      document.addEventListener('mousemove', onMouseMove);
-    }
-  };
+    const onMouseMove = (e: MouseEvent) => {
+      setPosition({ x: e.clientX, y: e.clientY });
+    };
 
-  const removeEventListeners = () => {
-    if (typeof window !== 'undefined') {
+    document.addEventListener('mousemove', onMouseMove);
+    return () => {
       document.removeEventListener('mousemove', onMouseMove);
-    }
-  };
-
-  const onMouseMove = (e: MouseEvent) => {
-    setPosition({ x: e.clientX, y: e.clientY });
-  };
+    };
+  }, []);
 
   return (
     <div

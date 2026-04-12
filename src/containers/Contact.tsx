@@ -1,12 +1,12 @@
+import Link from 'next/link';
+import { MdOutlineWavingHand } from 'react-icons/md';
+
 import { contactSection } from '@/lib/content/contact';
 
 import { Wrapper } from '@/components';
 import { Button } from '@/components/ui/button';
 
 import { getSectionAnimation } from '@/styles/animations';
-
-import Link from 'next/link';
-import { MdOutlineWavingHand } from 'react-icons/md';
 
 const Contact = () => {
   const { subtitle, title, paragraphs, link } = contactSection;

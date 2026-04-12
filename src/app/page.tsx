@@ -1,3 +1,5 @@
+import type { NextPage } from 'next';
+
 import {
   About,
   Contact,
@@ -8,8 +10,6 @@ import {
   Projects,
   Skills,
 } from '@/containers';
-
-import type { NextPage } from 'next';
 
 /**
  * TODO: Create separate page for all the projects with filters (vercel | netlify | github api for automation)

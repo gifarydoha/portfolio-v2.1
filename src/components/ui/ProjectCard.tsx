@@ -1,13 +1,14 @@
 'use client';
+import { Icon } from '@iconify/react';
+import { motion, MotionProps } from 'framer-motion';
+import Image from 'next/image';
+
 import { ProjectType } from '@/lib/types';
 import { blurImageURL } from '@/lib/utils/config';
 
 import { Button } from '@/components/ui/button';
 
-import { Icon } from '@iconify/react';
-import { motion, MotionProps } from 'framer-motion';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useHasMounted } from '@/lib/hooks/use-has-mounted';
 
 const ProjectCard = ({
   name,
@@ -18,13 +19,9 @@ const ProjectCard = ({
   ...rest
 }: ProjectType & MotionProps) => {
   // To avoid hydration failed error
-  const [domLoaded, setDomLoaded] = useState(false);
+  const hasMounted = useHasMounted();
 
-  useEffect(() => {
-    setDomLoaded(true);
-  }, []);
-
-  return domLoaded ? (
+  return hasMounted ? (
     <motion.div {...rest} className="w-full max-w-[350px]">
       <div
         onClick={(e) => {

@@ -1,4 +1,6 @@
 'use client';
+import { motion } from 'framer-motion';
+
 import { heroSection } from '@/lib/content/hero';
 import useWindowWidth from '@/lib/hooks/use-window-width';
 import { getBreakpointsWidth } from '@/lib/utils/helper';
@@ -6,8 +8,6 @@ import { getBreakpointsWidth } from '@/lib/utils/helper';
 import { Wrapper } from '@/components';
 
 import { slideUp } from '@/styles/animations';
-
-import { motion } from 'framer-motion';
 
 const Hero = () => {
   const { subtitle, title, tagline, description, specialText } =

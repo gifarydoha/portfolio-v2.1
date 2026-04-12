@@ -1,4 +1,7 @@
 'use client';
+import { useEffect, useState } from 'react';
+import { RxArrowRight, RxDownload } from 'react-icons/rx';
+
 import { aboutSection } from '@/lib/content/about';
 import { author } from '@/lib/content/portfolio';
 
@@ -6,9 +9,6 @@ import { AuthorImage, Link, Wrapper } from '@/components';
 import { Button } from '@/components/ui/button';
 
 import { getSectionAnimation } from '@/styles/animations';
-
-import { useEffect, useState } from 'react';
-import { RxArrowRight, RxDownload } from 'react-icons/rx';
 
 const About = () => {
   const { title, img } = aboutSection;

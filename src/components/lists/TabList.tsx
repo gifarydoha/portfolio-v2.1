@@ -1,11 +1,11 @@
 'use client';
+import { useState } from 'react';
+
 import useWindowWidth from '@/lib/hooks/use-window-width';
 import { ExperienceType } from '@/lib/types';
 import { getBreakpointsWidth, getDeterministicId } from '@/lib/utils/helper';
 
 import { Link, ListItem } from '@/components';
-
-import { useState } from 'react';
 
 type Props = {
   experiences: ExperienceType[];

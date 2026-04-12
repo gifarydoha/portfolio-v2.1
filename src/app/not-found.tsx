@@ -1,8 +1,8 @@
+import Link from 'next/link';
+
 import { ShowLottie } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/containers';
-
-import Link from 'next/link';
 
 const NotFound = () => {
   return (

@@ -1,4 +1,7 @@
 'use client';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+
 import { projectsSection } from '@/lib/content/projects';
 import { PROJECTS_INITIALLY } from '@/lib/utils/config';
 import { sortByYear } from '@/lib/utils/helper';
@@ -6,9 +9,6 @@ import { sortByYear } from '@/lib/utils/helper';
 import { Button, ProjectCard, Wrapper } from '@/components';
 
 import { getSectionAnimation, projectVariants } from '@/styles/animations';
-
-import { motion } from 'framer-motion';
-import { useState } from 'react';
 
 const Projects = () => {
   const { projects, title } = projectsSection;

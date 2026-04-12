@@ -1,10 +1,10 @@
 'use client';
+import { motion, MotionProps } from 'framer-motion';
+
 import { SoftwareSkillType } from '@/lib/types';
 import { getDeterministicId } from '@/lib/utils/helper';
 
 import { ListItem, ShowLottie, SkillIcon } from '@/components';
-
-import { motion, MotionProps } from 'framer-motion';
 
 type Props = {
   lottie?: any;

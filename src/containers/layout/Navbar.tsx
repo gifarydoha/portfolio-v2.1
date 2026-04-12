@@ -1,4 +1,9 @@
 'use client';
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { RxDownload } from 'react-icons/rx';
+
 import { navbarSection } from '@/lib/content/navbar';
 import { author } from '@/lib/content/portfolio';
 import useWindowWidth from '@/lib/hooks/use-window-width';
@@ -8,11 +13,6 @@ import { DarkModeButton, Link as CLink, NavButton } from '@/components';
 import { Button } from '@/components/ui/button';
 
 import { fadeIn, slideIn } from '@/styles/animations';
-
-import { motion } from 'framer-motion';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { RxDownload } from 'react-icons/rx';
 
 /**
  * Hides the navbar while scrolling down

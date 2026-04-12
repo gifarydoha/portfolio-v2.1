@@ -1,8 +1,9 @@
-import tailwindConfig from '../../../tailwind.config';
-import { BreakpointType, ProjectType } from '../types';
 import clsx, { ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import resolveConfig from 'tailwindcss/resolveConfig';
+
+import tailwindConfig from '../../../tailwind.config';
+import { BreakpointType, ProjectType } from '../types';
 
 const fullConfig = resolveConfig(tailwindConfig);
 
@@ -17,7 +18,7 @@ export function cn(...inputs: ClassValue[]) {
  */
 
 export const getBreakpointsWidth = (breakpoint: BreakpointType) => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+   
   // @ts-ignore
   return +fullConfig?.theme?.screens[breakpoint].slice(0, -2);
 };
