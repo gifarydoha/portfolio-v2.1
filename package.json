@@ -10,7 +10,6 @@
     "lint:fix": "eslint src --fix && yarn format"
   },
   "dependencies": {
-    "-": "^0.0.1",
     "@lottiefiles/react-lottie-player": "^3.5.0",
     "@radix-ui/react-slot": "^1.0.2",
     "@vercel/analytics": "^1.5.0",
