@@ -1,27 +1,13 @@
 import Link from 'next/link';
 
-import { ShowLottie } from '@/components';
-import { Button } from '@/components/ui/button';
-import { Layout } from '@/containers';
-
-const NotFound = () => {
+export default function NotFound() {
   return (
-    <Layout className="grid h-screen place-items-center">
-      <div className="w-full max-w-xl text-center">
-        <ShowLottie path="/lotties/404.json" className="mx-auto" />
-
-        <p className="mt-5 text-3xl capitalize md:text-4xl text-dark-2">
-          page not found
-        </p>
-
-        <Link href="/">
-          <Button size="lg" className="mt-20">
-            Return to home
-          </Button>
-        </Link>
-      </div>
-    </Layout>
+    <main className="wrap grid min-h-screen place-content-center gap-6 text-center">
+      <p className="label">404</p>
+      <h1 className="display text-[clamp(3rem,12vw,10rem)]">Lost?</h1>
+      <Link href="/" className="mx-auto rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink">
+        Back home
+      </Link>
+    </main>
   );
-};
-
-export default NotFound;
+}

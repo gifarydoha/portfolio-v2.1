@@ -1,36 +1,29 @@
 import type { NextPage } from 'next';
 
-import {
-  About,
-  Contact,
-  Experience,
-  FeaturedProjects,
-  Hero,
-  Layout,
-  Projects,
-  Skills,
-} from '@/containers';
+import Nav from '@/site/components/Nav';
+import About from '@/site/sections/About';
+import Contact from '@/site/sections/Contact';
+import Experience from '@/site/sections/Experience';
+import Hero from '@/site/sections/Hero';
+import Index from '@/site/sections/Index';
+import Marquee from '@/site/sections/Marquee';
+import Toolkit from '@/site/sections/Toolkit';
+import Work from '@/site/sections/Work';
 
-/**
- * TODO: Create separate page for all the projects with filters (vercel | netlify | github api for automation)
- * TODO: Switch to next13 app dir feature, when lottie files start working in app dir
- * TODO: Try test cases
- */
-
-const Home: NextPage = () => {
-  return (
-    <>
-      <Layout>
-        <Hero />
-        <About />
-        <Skills />
-        <Experience />
-        <FeaturedProjects />
-        <Projects />
-        <Contact />
-      </Layout>
-    </>
-  );
-};
+const Home: NextPage = () => (
+  <>
+    <Nav />
+    <main>
+      <Hero />
+      <Marquee />
+      <Work />
+      <Index />
+      <About />
+      <Toolkit />
+      <Experience />
+      <Contact />
+    </main>
+  </>
+);
 
 export default Home;

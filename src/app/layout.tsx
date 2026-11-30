@@ -1,28 +1,24 @@
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/jetbrains-mono';
+
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 
-import '../styles/globals.css';
+import '../styles/site.css';
 
 import { seoData } from '@/lib/content/portfolio';
-import ThemeProvider from '@/lib/hooks/use-theme';
-import fontVariables from '@/lib/utils/fonts';
 
-import Cursor from '@/components/ui/Cursor';
+import Cursor from '@/site/components/Cursor';
+import SmoothScroll from '@/site/components/SmoothScroll';
 
 export const metadata: Metadata = {
   title: seoData.title,
-  authors: [
-    {
-      name: seoData.author,
-    },
-  ],
+  authors: [{ name: seoData.author }],
   description: seoData.description,
   keywords: seoData.keywords.join(','),
   metadataBase: new URL(seoData.url),
-  alternates: {
-    canonical: seoData.url,
-  },
+  alternates: { canonical: seoData.url },
   openGraph: {
     type: 'website',
     url: seoData.url,
@@ -36,58 +32,29 @@ export const metadata: Metadata = {
     title: seoData.title,
     description: seoData.description,
     images: seoData.image,
-    site: seoData.url,
   },
-  icons: [
-    {
-      rel: 'apple-touch-icon',
-      sizes: '120x120',
-      url: '/favicons/favicon.ico',
-    },
-    {
-      rel: 'icon',
-      type: 'image/png',
-      sizes: '512x512',
-      url: '/favicons/favicon.ico',
-    },
-    {
-      rel: 'icon',
-      type: 'image/png',
-      sizes: '192x192',
-      url: '/favicons/favicon.ico',
-    },
-    {
-      rel: 'icon',
-      type: 'image/png',
-      sizes: '32x32',
-      url: '/favicons/favicon.ico',
-    },
-    {
-      rel: 'icon',
-      type: 'image/png',
-      sizes: '16x16',
-      url: '/favicons/favicon.ico',
-    },
-  ],
+  icons: [{ rel: 'icon', url: '/favicons/favicon.ico' }],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: [{ color: '#0b0b0c' }],
+};
+
+// Runs before paint so the saved theme never flashes.
+const themeScript = `try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="scroll-smooth dark">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
-        <script src="/scripts/no-flash.js" async />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`text-text bg-bg ${fontVariables}`}>
-        <Cursor className="hidden dark:lg:block" />
-        <ThemeProvider>
-            {children}
-            <Analytics/>
-            <SpeedInsights />
-        </ThemeProvider>
+      <body>
+        <SmoothScroll />
+        <Cursor />
+        {children}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
