@@ -1,0 +1,41 @@
+{
+ "id": "i-r3f",
+ "url": "https://r3f.docs.pmnd.rs/getting-started/introduction",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Introduction - React Three Fiber",
+  "h": [
+   "Introduction",
+   "Summary",
+   "Does it have limitations?",
+   "Is it slower than plain Threejs?",
+   "Can it keep up with frequent feature updates to Threejs?",
+   "What does it look like?",
+   "First steps",
+   "Ecosystem"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": true,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 64,
+  "transferKB": 2248,
+  "fonts": [
+   "Inter",
+   "-apple-system"
+  ],
+  "docH": 5036
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "4-lusion",
+ "url": "https://lusion.co/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-burst0.jpg",
+  "05-burst1.jpg",
+  "06-burst2.jpg",
+  "07-burst3.jpg",
+  "08-burst4.jpg",
+  "09-burst5.jpg",
+  "10-scroll2.jpg",
+  "11-scroll3.jpg",
+  "12-scroll4.jpg",
+  "13-scroll5.jpg",
+  "14-scroll6.jpg",
+  "15-scroll7.jpg",
+  "16-scroll8.jpg"
+ ],
+ "meta": {
+  "title": "Lusion - Award Winning 3D and Interactive Web Studio",
+  "h": [
+   "Subscribe to our newsletter",
+   "We create 3D visual storytelling and interactive web experiences that help brands stand out",
+   "We combine design, motion, 3D, and development to create digital experiences that feel visually striking and technically seamless. From campaign launches to immersive brand worlds, we build work that captures attention and invites interaction."
+  ],
+  "canvas": 3,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 106,
+  "transferKB": 505,
+  "fonts": [
+   "Aeonik"
+  ],
+  "docH": 900
+ }
+}

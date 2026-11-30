@@ -1,0 +1,40 @@
+{
+ "id": "i-awwwards",
+ "url": "https://www.awwwards.com/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Awwwards - Website Awards - Best Web Design Trends",
+  "h": [
+   "Site of the Day Nov 30, 2026 Score 7.57 of 10",
+   "CHANDE BOOTCAMP 2026",
+   "Latest",
+   "NOMINEES",
+   "GoFundMe: The Kind 50",
+   "ASA® PIECE",
+   "TYSHA: Architecture of Silence",
+   "TYSHA: Architecture of Silence"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 68,
+  "transferKB": 641,
+  "fonts": [
+   "\"Inter Tight\""
+  ],
+  "docH": 12578
+ }
+}

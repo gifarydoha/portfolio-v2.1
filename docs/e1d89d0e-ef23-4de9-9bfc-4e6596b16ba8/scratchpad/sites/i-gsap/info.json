@@ -1,0 +1,40 @@
+{
+ "id": "i-gsap",
+ "url": "https://gsap.com/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Homepage | GSAP",
+  "h": [
+   "Animate Anything",
+   "GSAP – A wildly robust JavaScript animation library built for professionals",
+   "Why GSAP®",
+   "GSAP allows you to effortlessly animate anything JS can touch. Delivering silky-smooth performance and unmatched support so you can focus on the fun stuff.",
+   "GSAP allows you to effortlessly animate anything JS can touch. Delivering silky-smooth performance and unmatched support so you can focus on the fun stuff.",
+   "Animate Anything",
+   "Animate Anything",
+   "GSAP® Tools"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": true,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 31,
+  "transferKB": 1747,
+  "fonts": [
+   "Mori"
+  ],
+  "docH": 9770
+ }
+}

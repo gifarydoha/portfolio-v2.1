@@ -1,0 +1,11 @@
+
+  VITE v8.4.0  ready in 358 ms
+
+  ➜  Local:   http://localhost:5180/
+  ➜  Network: use --host to expose
+3:27:39 PM [vite] (client) hmr update /src/world/World.tsx
+3:28:07 PM [vite] (client) hmr update /src/world/World.tsx
+3:28:26 PM [vite] (client) hmr update /src/world/World.tsx
+3:28:26 PM [vite] (client) hmr update /src/world/World.tsx
+3:28:26 PM [vite] (client) hmr update /src/App.tsx, /src/ui/Hud.tsx, /src/world/World.tsx
+3:28:26 PM [vite] (client) hmr update /src/styles.css

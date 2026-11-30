@@ -1,0 +1,42 @@
+{
+ "id": "i-reactspring",
+ "url": "https://www.react-spring.dev/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "react-spring",
+  "h": [
+   "With naturally fluid animations you will elevate your UI & interactions. Bringing your apps to life has never been simpler.",
+   "Why Springs?",
+   "Hear what our fans say",
+   "But wait, there’s more",
+   "It’s not just for web",
+   "Avoid unnecessary overhead",
+   "Run animations without re-rendering",
+   "Designed with you in mind"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 60,
+  "transferKB": 814,
+  "fonts": [
+   "\"Inter var\"",
+   "\"Space Mono\"",
+   "Inter"
+  ],
+  "docH": 5418
+ }
+}

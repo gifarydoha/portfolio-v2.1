@@ -1,0 +1,40 @@
+{
+ "id": "i-aceternity",
+ "url": "https://ui.aceternity.com/components",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Free React & Next.js UI Components | Aceternity UI",
+  "h": [
+   "Build faster with All-Access",
+   "React UI Components",
+   "Components",
+   "Blocks",
+   "Templates",
+   "Interactions",
+   "Pages",
+   "Resources"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 250,
+  "transferKB": 1580,
+  "fonts": [
+   "__Local_x2wexs"
+  ],
+  "docH": 21691
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "2-savor",
+ "url": "https://savor.it/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-burst0.jpg",
+  "05-burst1.jpg",
+  "06-burst2.jpg",
+  "07-burst3.jpg",
+  "08-burst4.jpg",
+  "09-burst5.jpg",
+  "10-scroll2.jpg",
+  "11-scroll3.jpg",
+  "12-scroll4.jpg",
+  "13-scroll5.jpg",
+  "14-scroll6.jpg",
+  "15-scroll7.jpg",
+  "16-scroll8.jpg"
+ ],
+ "meta": {
+  "title": "Home",
+  "h": [
+   "undefined null",
+   "Real fats, real flavor.",
+   "In the press"
+  ],
+  "canvas": 5,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": true,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 78,
+  "transferKB": 1355,
+  "fonts": [
+   "\"Suisse Intl\""
+  ],
+  "docH": 16663
+ }
+}

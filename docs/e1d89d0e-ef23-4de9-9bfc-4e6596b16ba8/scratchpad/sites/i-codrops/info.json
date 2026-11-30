@@ -1,0 +1,33 @@
+{
+ "id": "i-codrops",
+ "url": "https://tympanus.net/codrops/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Just a moment...",
+  "h": [
+   "Checking your connection"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 5,
+  "transferKB": 404,
+  "fonts": [
+   "InterVariable"
+  ],
+  "docH": 900
+ }
+}

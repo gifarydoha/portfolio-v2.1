@@ -1,0 +1,40 @@
+{
+ "id": "i-launchui",
+ "url": "https://www.launchuicomponents.com/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Launch UI",
+  "h": [
+   "Launch UI",
+   "Preview",
+   "Color theme",
+   "Border radius",
+   "Appearance",
+   "Lines",
+   "Give your big idea the design it deserves",
+   "Give your big idea the design it deserves"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": true,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 70,
+  "transferKB": 2617,
+  "fonts": [
+   "Inter"
+  ],
+  "docH": 14248
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "id": "i-reactbits",
+ "url": "https://reactbits.dev/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "React Bits — Free Animated React Components",
+  "h": [
+   "Animated React components for websites people remember.",
+   "What's inside",
+   "215+ Components",
+   "Visual Editors",
+   "Well Organized",
+   "Pick Your Stack",
+   "AI-Ready",
+   "Growing Fast"
+  ],
+  "canvas": 5,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 95,
+  "transferKB": 2926,
+  "fonts": [
+   "Geist"
+  ],
+  "docH": 9132
+ }
+}

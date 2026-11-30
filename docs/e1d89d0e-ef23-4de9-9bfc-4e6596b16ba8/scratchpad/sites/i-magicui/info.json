@@ -1,0 +1,34 @@
+{
+ "id": "i-magicui",
+ "url": "https://magicui.design/docs/components",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Components | React Components & Templates",
+  "h": [
+   "Command Palette",
+   "Components"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": true,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 250,
+  "transferKB": 2249,
+  "fonts": [
+   "Geist"
+  ],
+  "docH": 1694
+ }
+}

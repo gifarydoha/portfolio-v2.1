@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "dist/**",
     "node_modules/**",
     "public/**",
+    "lab/**",
   ]),
 
   // ─── Custom rules for TS/TSX source files ────────────────────────

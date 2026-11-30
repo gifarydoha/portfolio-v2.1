@@ -1,0 +1,52 @@
+{
+ "id": "1-cornrevolution",
+ "url": "https://cornrevolution.resn.global/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-burst0.jpg",
+  "05-burst1.jpg",
+  "06-burst2.jpg",
+  "07-burst3.jpg",
+  "08-burst4.jpg",
+  "09-burst5.jpg",
+  "10-scroll2.jpg",
+  "11-scroll3.jpg",
+  "12-scroll4.jpg",
+  "13-scroll5.jpg",
+  "14-scroll6.jpg",
+  "15-scroll7.jpg",
+  "16-scroll8.jpg"
+ ],
+ "meta": {
+  "title": "Pioneer – Corn. Revolutionized.",
+  "h": [
+   "Chapter 1",
+   "Science",
+   "Chapter 2",
+   "Real World Testing",
+   "Chapter 3",
+   "Result",
+   "Contact a Territory Manager",
+   "This experience does not work on this browser."
+  ],
+  "canvas": 1,
+  "libs": {
+   "three": true,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 102,
+  "transferKB": 212,
+  "fonts": [
+   "Gilroy",
+   "Manifold-CF-Extra-Bold"
+  ],
+  "docH": 900
+ }
+}

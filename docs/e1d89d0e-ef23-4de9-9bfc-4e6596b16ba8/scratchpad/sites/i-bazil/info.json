@@ -1,0 +1,42 @@
+{
+ "id": "i-bazil",
+ "url": "https://www.bazil.fr/en/design",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Webdesign - Bazil",
+  "h": [
+   "Art direction and high-end Webflow sitesfor creatives.",
+   "You need a website.",
+   "You need a high-performing website.",
+   "Latest projects",
+   "Your graphic identity at the heart of my process",
+   "A custom, high-performance site that's easy to manage",
+   "Event-focused",
+   "Your satisfaction above all else"
+  ],
+  "canvas": 0,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": true
+  },
+  "resources": 55,
+  "transferKB": 199,
+  "fonts": [
+   "Avenir",
+   "Sfprodisplay",
+   "\"Media sans extended\""
+  ],
+  "docH": 8846
+ }
+}

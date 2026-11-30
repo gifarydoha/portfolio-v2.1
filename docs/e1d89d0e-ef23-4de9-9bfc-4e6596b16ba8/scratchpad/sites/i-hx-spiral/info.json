@@ -1,0 +1,38 @@
+{
+ "id": "i-hx-spiral",
+ "url": "https://horizonx.so/tools/spiral-flux",
+ "shots": [
+  "01-load.jpg",
+  "02-after-enter.jpg",
+  "03-mouse.jpg",
+  "04-scroll0.jpg",
+  "05-scroll1.jpg",
+  "06-scroll2.jpg"
+ ],
+ "clicked": true,
+ "meta": {
+  "title": "Spiral Flux: Interactive Carousel | HorizonX",
+  "h": [
+   "Every frame, in orbit.",
+   "Lime Profile",
+   "Spiral Flux"
+  ],
+  "canvas": 1,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 223,
+  "transferKB": 2037,
+  "fonts": [
+   "Inter",
+   "ui-monospace"
+  ],
+  "docH": 900
+ }
+}

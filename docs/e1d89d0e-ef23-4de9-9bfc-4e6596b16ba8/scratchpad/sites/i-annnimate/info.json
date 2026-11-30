@@ -1,0 +1,40 @@
+{
+ "id": "i-annnimate",
+ "url": "https://annnimate.com/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "GSAP Motion Components for React & Vue | Annnimate",
+  "h": [
+   "Give any site award‑level animation in minutes.",
+   "Try it before you copy it.",
+   "Client-ready the moment you paste it.",
+   "Motion that wins the pitch",
+   "Your AI agent gets it right",
+   "React, Vue or plain HTML",
+   "\"A bit slower?\" One slider",
+   "Code you don't need to check"
+  ],
+  "canvas": 2,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": true,
+   "pixi": false,
+   "next": true,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 102,
+  "transferKB": 2910,
+  "fonts": [
+   "aktivGrotesk"
+  ],
+  "docH": 12148
+ }
+}

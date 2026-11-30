@@ -1,0 +1,42 @@
+{
+ "id": "i-animejs",
+ "url": "https://animejs.com/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Anime.js | JavaScript Animation Engine",
+  "h": [
+   "All-in-one animation engine. All-in-one animation engine.",
+   "The complete animator's toolbox",
+   "Intuitive API",
+   "Enhanced transforms",
+   "Scroll Observer",
+   "Advanced staggering",
+   "SVG toolset",
+   "Springs and draggable"
+  ],
+  "canvas": 6,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 110,
+  "transferKB": 1233,
+  "fonts": [
+   "DIN",
+   "Mono",
+   "system-ui"
+  ],
+  "docH": 21142
+ }
+}

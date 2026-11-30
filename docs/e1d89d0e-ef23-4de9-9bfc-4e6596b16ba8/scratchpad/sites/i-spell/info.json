@@ -1,0 +1,38 @@
+{
+ "id": "i-spell",
+ "url": "https://spell.sh/",
+ "shots": [
+  "01-load.jpg",
+  "02-mouse.jpg",
+  "03-scroll0.jpg",
+  "04-scroll1.jpg",
+  "05-scroll2.jpg"
+ ],
+ "meta": {
+  "title": "Spell UI",
+  "h": [
+   "Spell UI",
+   "Your complete platform for the Design.",
+   "Past Won't Leave My Bed",
+   "Joji"
+  ],
+  "canvas": 2,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": true,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 103,
+  "transferKB": 2667,
+  "fonts": [
+   "Geist",
+   "\"Instrument Serif\"",
+   "system-ui"
+  ],
+  "docH": 1718
+ }
+}

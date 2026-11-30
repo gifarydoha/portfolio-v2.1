@@ -1,0 +1,42 @@
+{
+ "id": "i-hx-crest",
+ "url": "https://horizonx.so/explore/crest-water-hero",
+ "shots": [
+  "01-load.jpg",
+  "02-after-enter.jpg",
+  "03-mouse.jpg",
+  "04-scroll0.jpg",
+  "05-scroll1.jpg",
+  "06-scroll2.jpg"
+ ],
+ "clicked": true,
+ "meta": {
+  "title": "Crest Water Hero: Hero Section for Three.js | HorizonX",
+  "h": [
+   "Crest Water Hero",
+   "Overview",
+   "Highlights",
+   "Preview",
+   "What's included",
+   "Frequently asked questions",
+   "What do I get?",
+   "How do I open it?"
+  ],
+  "canvas": 1,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 152,
+  "transferKB": 839,
+  "fonts": [
+   "Inter"
+  ],
+  "docH": 5618
+ }
+}

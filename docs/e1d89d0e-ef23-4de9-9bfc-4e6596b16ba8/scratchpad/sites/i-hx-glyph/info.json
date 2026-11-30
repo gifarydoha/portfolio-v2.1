@@ -1,0 +1,37 @@
+{
+ "id": "i-hx-glyph",
+ "url": "https://horizonx.so/tools/glyph-rocker",
+ "shots": [
+  "01-load.jpg",
+  "02-after-enter.jpg",
+  "03-mouse.jpg",
+  "04-scroll0.jpg",
+  "05-scroll1.jpg",
+  "06-scroll2.jpg"
+ ],
+ "clicked": true,
+ "meta": {
+  "title": "Glyph Rocker: Interactive Switch | HorizonX",
+  "h": [
+   "Glyph Rocker"
+  ],
+  "canvas": 1,
+  "libs": {
+   "three": false,
+   "gsap": false,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 167,
+  "transferKB": 1261,
+  "fonts": [
+   "Inter",
+   "-apple-system",
+   "\"Geist Mono\""
+  ],
+  "docH": 900
+ }
+}

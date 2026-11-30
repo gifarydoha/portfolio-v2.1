@@ -1,0 +1,42 @@
+{
+ "id": "i-horizonx",
+ "url": "https://horizonx.so/",
+ "shots": [
+  "01-load.jpg",
+  "02-after-enter.jpg",
+  "03-mouse.jpg",
+  "04-scroll0.jpg",
+  "05-scroll1.jpg",
+  "06-scroll2.jpg"
+ ],
+ "clicked": true,
+ "meta": {
+  "title": "HorizonX | UI Kits, Textures, Shaders & Mockups for Vibe Coders",
+  "h": [
+   "The premium UI & code library for the vibecoding era.",
+   "Library",
+   "Sakura Ronin Cinematic Hero",
+   "Lotus Perfume",
+   "Meridian Runway",
+   "Alder & Stone",
+   "Bloom Widgets",
+   "KALLE Virtual Store"
+  ],
+  "canvas": 2,
+  "libs": {
+   "three": false,
+   "gsap": true,
+   "lenis": false,
+   "pixi": false,
+   "next": false,
+   "nuxt": false,
+   "webflow": false
+  },
+  "resources": 186,
+  "transferKB": 1114,
+  "fonts": [
+   "Inter"
+  ],
+  "docH": 12506
+ }
+}
