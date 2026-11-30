@@ -9,3 +9,55 @@
 3:28:26 PM [vite] (client) hmr update /src/world/World.tsx
 3:28:26 PM [vite] (client) hmr update /src/App.tsx, /src/ui/Hud.tsx, /src/world/World.tsx
 3:28:26 PM [vite] (client) hmr update /src/styles.css
+3:29:52 PM [vite] (client) hmr update /src/world/World.tsx
+3:29:52 PM [vite] (client) hmr update /src/world/World.tsx
+3:30:54 PM [vite] (client) hmr update /src/App.tsx
+3:30:54 PM [vite] (client) hmr update /src/world/World.tsx
+3:30:54 PM [vite] (client) hmr update /src/world/World.tsx
+3:32:14 PM [vite] (client) hmr update /src/world/World.tsx
+3:32:14 PM [vite] (client) hmr update /src/world/World.tsx
+3:32:19 PM [vite] (client) dependency optimized: postprocessing
+3:32:19 PM [vite] (client) optimized dependencies changed. reloading
+3:46:56 PM [vite] changed tsconfig file detected: /home/doha/Desktop/Work/Test-projects/portfolio-v2.1/lab/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+3:46:56 PM [vite] (client) page reload index.html
+3:46:56 PM [vite] (client) hmr update /src/App.tsx
+3:46:56 PM [vite] (client) page reload src/main.tsx
+3:46:56 PM [vite] (client) hmr update /src/styles.css
+3:46:56 PM [vite] (client) hmr update /src/ui/Hud.tsx
+3:46:56 PM [vite] (client) hmr update /src/ui/Reveal.tsx
+3:46:56 PM [vite] (client) hmr update /src/ui/Sections.tsx
+3:46:56 PM [vite] (client) page reload src/ui/content.ts
+3:46:56 PM [vite] (client) hmr update /src/world/World.tsx
+3:46:56 PM [vite] (client) page reload src/world/geometry.ts
+3:46:56 PM [vite] (client) page reload src/world/palette.ts
+3:46:56 PM [vite] (client) page reload src/world/shaders.ts
+3:46:56 PM [vite] (client) page reload src/world/state.ts
+3:46:56 PM [vite] (client) page reload src/world/Painterly.ts
+3:46:56 PM [vite] vite.config.ts changed, restarting server...
+3:46:57 PM [vite] server restarted.
+3:46:58 PM [vite] changed tsconfig file detected: /home/doha/Desktop/Work/Test-projects/portfolio-v2.1/lab/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+3:46:58 PM [vite] (client) page reload index.html
+
+warn - The `content` option in your Tailwind CSS configuration is missing or empty.
+warn - Configure your content sources or your generated CSS will be missing styles.
+warn - https://tailwindcss.com/docs/content-configuration
+3:46:59 PM [vite] (client) dependencies optimized: react-dom/client, react, react/jsx-dev-runtime
+3:47:00 PM [vite] (client) dependencies optimized: lenis, motion/react, three
+3:47:00 PM [vite] (client) optimized dependencies changed. reloading
+3:47:03 PM [vite] (client) [optimizer] bundling dependencies...
+3:47:03 PM [vite] (client) dependencies optimized: @react-three/fiber, @react-three/postprocessing, postprocessing, three/examples/jsm/utils/BufferGeometryUtils.js
+3:47:03 PM [vite] (client) optimized dependencies changed. reloading
+3:47:03 PM [vite] (client) [Unhandled error] TypeError: Failed to fetch dynamically imported module: http://localhost:5180/src/world/World.tsx
+
+3:47:03 PM [vite] (client) [console.warn] An error occurred in one of your React components.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+3:47:03 PM [vite] (client) [Unhandled error] TypeError: Failed to fetch dynamically imported module: http://localhost:5180/src/world/World.tsx
+
+3:47:03 PM [vite] (client) [console.warn] An error occurred in one of your React components.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+

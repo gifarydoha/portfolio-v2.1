@@ -1,0 +1,2 @@
+- [Long Ride redesign](long-ride-redesign.md) — immersive GoT-style portfolio: decisions, approval gates, what was rejected
+- [Doha's working style](doha-working-style.md) — short structured answers, honest, ask before pivots
