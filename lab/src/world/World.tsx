@@ -296,7 +296,9 @@ function Ridge({ dist, height, seed, depth, canopy, follow, peaks = false }: { d
       y = Math.max(y - 0.25, 0.04) * height;
       // forest canopy silhouette along the ridge line
       y += canopy * (noise(k * 70) * 0.6 + noise(k * 190) * 0.4) * height * 0.09;
-      pos.push(x, y, 0, x, -height * 0.6, 0);
+      // Carry the ridge well below the terrain horizon so adjacent depth
+      // layers never expose the black clear colour as a hairline seam.
+      pos.push(x, y, 0, x, -height * 2.2, 0);
       top.push(y, y);
     }
     for (let i = 0; i < N; i++) {
@@ -342,7 +344,10 @@ function placeTrees(seed: number, zFrom: number, zTo: number, count: number, min
 }
 
 function TreeSet({ kind, color, seeds, placements }: { kind: TreeKind; color: string; seeds: number[]; placements: Placement[] }) {
-  const geos = useMemo(() => seeds.map((s) => treeGeometry(kind, s, new THREE.Color(color))), [kind, color, seeds]);
+  const geos = useMemo(
+    () => seeds.map((seed) => treeGeometry(kind, seed, new THREE.Color(color))),
+    [color, kind, seeds],
+  );
   const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: { ...U, uLeafAtlas: { value: LEAF_ATLAS } }, vertexShader: S.treeVert, fragmentShader: S.treeFrag, side: THREE.DoubleSide }), []);
   const groups = useMemo(() => {
     const g: Placement[][] = seeds.map(() => []);
@@ -379,25 +384,25 @@ function Forest() {
   const sets = useMemo(
     () => ({
       // golden hour: ginkgo gold among dark pines
-      ginkgo: placeTrees(11, -6, ZONE(0.3), 16, 10, 34),
-      pinesA: placeTrees(12, -6, ZONE(0.3), 9, 11, 40),
+      ginkgo: placeTrees(11, -6, ZONE(0.3), 24, 8, 34),
+      pinesA: placeTrees(12, -6, ZONE(0.3), 16, 9, 40),
       // dusk: maples over the lily fields
-      maple: placeTrees(21, ZONE(0.28), ZONE(0.55), 9, 10, 36),
-      pinesB: placeTrees(22, ZONE(0.28), ZONE(0.6), 10, 9, 40),
+      maple: placeTrees(21, ZONE(0.28), ZONE(0.55), 15, 8, 36),
+      pinesB: placeTrees(22, ZONE(0.28), ZONE(0.6), 16, 8, 40),
       // night + dawn: pines, a few white-blossom trees at dawn
-      pinesC: placeTrees(31, ZONE(0.55), -L - 70, 26, 8, 44),
-      blossom: placeTrees(41, ZONE(0.85), -L - 70, 8, 9, 30),
+      pinesC: placeTrees(31, ZONE(0.55), -L - 70, 34, 7, 44),
+      blossom: placeTrees(41, ZONE(0.85), -L - 70, 12, 8, 30),
     }),
     [L],
   );
   return (
     <>
-      <TreeSet kind="ginkgo" color="#e8a21c" seeds={[101, 102, 103]} placements={sets.ginkgo} />
-      <TreeSet kind="pine" color="#253018" seeds={[201, 202, 203]} placements={sets.pinesA} />
-      <TreeSet kind="maple" color="#a8201c" seeds={[301, 302]} placements={sets.maple} />
-      <TreeSet kind="pine" color="#253018" seeds={[204, 205]} placements={sets.pinesB} />
-      <TreeSet kind="pine" color="#24301a" seeds={[206, 207, 208]} placements={sets.pinesC} />
-      <TreeSet kind="sakura" color="#f3cbd0" seeds={[401, 402]} placements={sets.blossom} />
+      <TreeSet kind="ginkgo" color="#d8a72e" seeds={[101, 102, 103]} placements={sets.ginkgo} />
+      <TreeSet kind="pine" color="#23372b" seeds={[201, 202, 203]} placements={sets.pinesA} />
+      <TreeSet kind="maple" color="#b51f36" seeds={[301, 302]} placements={sets.maple} />
+      <TreeSet kind="pine" color="#23372b" seeds={[204, 205]} placements={sets.pinesB} />
+      <TreeSet kind="pine" color="#1c302c" seeds={[206, 207, 208]} placements={sets.pinesC} />
+      <TreeSet kind="sakura" color="#f0c7cf" seeds={[401, 402]} placements={sets.blossom} />
     </>
   );
 }
@@ -573,7 +578,7 @@ function Post({ msaa }: { msaa: number }) {
   return (
     <EffectComposer multisampling={msaa}>
       {PAINT ? <primitive object={paint} /> : <></>}
-      <Bloom ref={bloom} mipmapBlur luminanceThreshold={0.62} luminanceSmoothing={0.25} intensity={0.9} radius={0.75} />
+      <Bloom ref={bloom} mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.14} intensity={0.9} radius={0.58} />
       <Vignette eskil={false} offset={0.22} darkness={0.62} />
       <Noise opacity={0.045} premultiply />
     </EffectComposer>
@@ -598,8 +603,6 @@ export default function World({ tier }: { tier: Tier }) {
       <Sky />
       <Ridge dist={430} height={80} seed={4} depth={1} canopy={0} follow={0.98} peaks />
       <Ridge dist={280} height={30} seed={3} depth={0.72} canopy={0.5} follow={0.92} peaks />
-      <Ridge dist={170} height={14} seed={2} depth={0.45} canopy={1} follow={0.8} />
-      <Ridge dist={110} height={6} seed={11} depth={0.22} canopy={1.3} follow={0.6} />
       <Ground />
       <GroundCover />
       <Forest />

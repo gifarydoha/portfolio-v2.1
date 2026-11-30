@@ -142,7 +142,7 @@ void main(){
   float up = clamp(e, 0.0, 1.0);
   vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.18, up));
   col = mix(col, uZenith, smoothstep(0.12, 0.65, up));
-  col = mix(col, mix(uHorizon, uFogColor, 0.5), smoothstep(0.02, -0.08, e));
+  col = mix(col, mix(uHorizon, uFogColor, 0.5), 1.0 - smoothstep(-0.08, 0.02, e));
 
   float sd = max(dot(d, uSunDir), 0.0);
   // glow around the sun / moon
@@ -158,7 +158,7 @@ void main(){
   // painterly cirrus streaks, stretched horizontally
   vec2 cp = d.xz / max(e + 0.12, 0.05);
   float c = fbm(vec2(cp.x * 0.35 + uTime * 0.004, cp.y * 1.6));
-  c = smoothstep(0.52, 0.85, c) * smoothstep(0.0, 0.08, e) * smoothstep(0.75, 0.2, e);
+  c = smoothstep(0.52, 0.85, c) * smoothstep(0.0, 0.08, e) * (1.0 - smoothstep(0.2, 0.75, e));
   vec3 cloudCol = mix(uCloud, uSunColor, pow(sd, 3.0) * 0.6);
   col = mix(col, cloudCol, c * mix(0.75, 0.35, uNight));
   col += disk * diskCol * (1.0 - c * 0.7);
@@ -208,7 +208,7 @@ void main(){
   float pathD = abs(base.x - pathX(base.y));
   float dens = smoothstep(0.7, 2.6, pathD);
   float ahead = uCam.z - base.y;
-  float fade = smoothstep(uPatch.y - 6.0, uPatch.y - 18.0, ahead) * smoothstep(-6.0, -2.0, ahead);
+  float fade = (1.0 - smoothstep(uPatch.y - 18.0, uPatch.y - 6.0, ahead)) * smoothstep(-6.0, -2.0, ahead);
   // patchy clumps: some areas taller and denser
   vec2 clumpCell = floor(base * 0.42 + vec2(sin(base.y * .11), cos(base.x * .09)) * .35);
   float clump = hash12(clumpCell);
@@ -301,7 +301,7 @@ void main(){
     // soft fibres: fine streaks along the plume with a frayed outline
     float fib = texture2D(uFiberAtlas, vec2(fract(vUv.x * 1.35 + vRand), vT)).a;
     float fray = vnoise(vec2(vT * 60.0, vRand * 30.0));
-    float a = head * smoothstep(1.0, 0.55, edge + fray * 0.35) * smoothstep(0.12, 0.52, fib + vnoise(vec2(vUv.x * 24.0, vT * 18.0)) * .18);
+    float a = head * (1.0 - smoothstep(0.55, 1.0, edge + fray * 0.35)) * smoothstep(0.12, 0.52, fib + vnoise(vec2(vUv.x * 24.0, vT * 18.0)) * .18);
     alpha = mix(1.0, a, head);
     vec3 stem = mix(uGrassBase, uGrassTip2, vT);
     col = mix(stem, uPlume * (0.75 + 0.35 * vRand), head);
@@ -355,7 +355,7 @@ void main(){
   vec3 field = mix(uGround, mix(uGrassBase, uGrassTip, 0.45), smoothstep(10.0, 40.0, dist));
   field *= 0.75 + 0.5 * n;
   vec3 dirt = mix(uGround * 1.8, uAmbient, 0.35) * (0.8 + 0.4 * n);
-  float trail = smoothstep(1.6, 0.6, pathD + (n - 0.5) * 0.8);
+  float trail = 1.0 - smoothstep(0.6, 1.6, pathD + (n - 0.5) * 0.8);
   vec3 col = mix(field, dirt, trail);
   col *= uAmbient * 0.7 + 0.6;
   vec2 glowCell = floor(vWorld.xz * .2);
@@ -364,6 +364,12 @@ void main(){
   glow *= (.72 + .28 * sin(uTime * 1.8 + hash12(glowCell) * 18.0)) * uFirefly;
   col += vec3(.12,.36,.46) * glow * .48;
   col = applyFog(col, vWorld, cameraPosition);
+  // The grass instances end before the terrain mesh. Blend that exposed
+  // ground into aerial haze early, so it cannot become a dark horizontal
+  // strip at the end of the hero field.
+  float horizonFade = smoothstep(60.0, 132.0, dist) * .34;
+  vec3 horizonGround = mix(uFogColor, uHorizon, .42);
+  col = mix(col, horizonGround, horizonFade);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }
@@ -400,10 +406,14 @@ void main(){
   haze += uSunColor * s * 0.5 * (1.0 - uNight * 0.5);
   // valley mist pools at the base of each ridge
   float k = clamp(vY / max(vTop, 0.01), 0.0, 1.0);
-  float mist = smoothstep(0.55, 0.0, k);
-  vec3 col = mix(base, haze, clamp(uDepth * 0.42 + mist * 0.5, 0.0, 1.0));
+  // GLSL smoothstep requires ordered edges; reverse ramps are undefined on
+  // several mobile drivers and were producing a dark one-pixel horizon seam.
+  float mist = 1.0 - smoothstep(0.0, 0.42, k);
+  // Fully dissolve the foot of each overlapping ridge into aerial haze. This
+  // closes the dark hairline where its silhouette meets the distant field.
+  vec3 col = mix(base, haze, clamp(uDepth * 0.30 + mist * 0.9, 0.0, 1.0));
   // backlit rim along the ridge line
-  col += uSunColor * smoothstep(0.92, 1.0, k) * s * 0.6 * (1.0 - uNight * 0.4);
+  col += uSunColor * smoothstep(0.92, 1.0, k) * s * 0.42 * (1.0 - uNight * 0.4);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }
@@ -463,10 +473,12 @@ void main(){
   float camD = length(vWorld - cameraPosition);
   float edgeShade = 1.0;
   if (leaf) {
-    if ((camD > 120.0 && vSeed < .82) || (camD > 40.0 && vSeed < .22)) discard;
     vec2 atlasUv=vec2((clamp(vLeafType,0.0,3.0)+vUv.x)*.25,vUv.y);
     float mask=texture2D(uLeafAtlas,atlasUv).a;
-    if(mask<.28) discard;
+    // Crisp cutouts keep distant crowns from turning into soft transparent
+    // card noise. Full cards stay present so silhouettes do not flicker.
+    float cutoff=mix(.22,.38,smoothstep(40.0,150.0,camD));
+    if(mask<cutoff) discard;
     edgeShade=mix(.82,1.0,smoothstep(.28,.82,mask));
   }
   vec3 N = normalize(vNormalW);
@@ -485,8 +497,69 @@ void main(){
   float facing = pow(max(dot(V, uSunDir), 0.0), 3.0);
   float thin = leaf ? pow(1.0 - abs(dot(N, V)), 1.5) : pow(1.0 - abs(dot(N, V)), 4.0) * 0.4;
   col += uSunColor * c * facing * thin * 1.6 * uTranslucency;
-  col = applyFog(col, vWorld, cameraPosition);
+  // Preserve the tree silhouette through the fog; the previous full fog mix
+  // made mid-distance trees read as blurred grey blobs.
+  vec3 fogged = applyFog(col, vWorld, cameraPosition);
+  col = mix(col, fogged, mix(.92,.42,smoothstep(34.0,145.0,camD)));
   gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+/** Camera-facing procedural tree impostor for the far LOD ring. */
+export const treeImpostorVert = /* glsl */ `
+${common}
+varying vec2 vUv;
+varying vec3 vWorld;
+void main(){
+  vUv = uv;
+  vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+  vec3 wind = sampleWind(wp.xz);
+  wp.xz += wind.xy * wind.z * position.y * .08;
+  vWorld = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+export const treeImpostorFrag = /* glsl */ `
+${common}
+uniform float uSpecies;
+uniform vec3 uBaseColor;
+varying vec2 vUv;
+varying vec3 vWorld;
+float ell(vec2 p, vec2 c, vec2 r){
+  return 1.0 - smoothstep(.94, 1.04, length((p-c)/r));
+}
+void main(){
+  float d = length(vWorld - cameraPosition);
+  if(d < 108.0) discard;
+  vec2 p = vec2(vUv.x-.5, vUv.y);
+  float trunk = (1.0-smoothstep(.018,.027,abs(p.x))) * step(.06,vUv.y) * (1.0-step(.46,vUv.y));
+  float crown = 0.0;
+  if(uSpecies < .5){ // pine: tiered, tapered silhouette
+    for(int i=0;i<4;i++){
+      float y=.34+float(i)*.16;
+      float radius=.34-float(i)*.055;
+      float band=1.0-smoothstep(radius,radius+.025,abs(p.x));
+      crown=max(crown,band*step(y-.14,vUv.y)*(1.0-step(y+.16,vUv.y)));
+    }
+  } else if(uSpecies < 1.5){ // ginkgo: dense, rounded fan crown
+    crown=max(max(ell(vUv,vec2(.5,.70),vec2(.29,.24)),ell(vUv,vec2(.31,.59),vec2(.19,.18))),ell(vUv,vec2(.69,.59),vec2(.19,.18)));
+  } else if(uSpecies < 2.5){ // maple: broad umbrella
+    crown=max(ell(vUv,vec2(.5,.66),vec2(.39,.24)),ell(vUv,vec2(.5,.49),vec2(.28,.15)));
+  } else { // sakura: airy blossom clusters
+    crown=max(max(ell(vUv,vec2(.34,.64),vec2(.22,.20)),ell(vUv,vec2(.66,.64),vec2(.22,.20))),max(ell(vUv,vec2(.5,.76),vec2(.24,.18)),ell(vUv,vec2(.5,.51),vec2(.18,.15))));
+  }
+  float alpha=max(trunk,crown);
+  alpha*=smoothstep(108.0,124.0,d);
+  if(alpha<.38) discard;
+  vec3 wind=sampleWind(vWorld.xz);
+  vec3 leaf= uBaseColor * (.78 + .24*vUv.y + .12*sin(vUv.x*43.0+vUv.y*31.0));
+  leaf *= uAmbient * .72 + uSunColor * max(dot(normalize(vec3(-.25,.75,.4)),normalize(uSunDir)),0.0)*.42;
+  vec3 bark=mix(uBaseColor,vec3(.16,.11,.10),.72)*(.55+uAmbient*.45);
+  vec3 col=mix(leaf,bark,trunk);
+  col=applyFog(col,vWorld,cameraPosition);
+  gl_FragColor=vec4(col,alpha);
   #include <colorspace_fragment>
 }
 `;
@@ -636,7 +709,7 @@ uniform float uFirefly;
 varying float vBlink;
 void main(){
   float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.0, d);
+  float a = 1.0 - smoothstep(0.0, 0.5, d);
   a = pow(a, 2.2) * vBlink * uFirefly;
   if (a < 0.01) discard;
   gl_FragColor = vec4(vec3(1.0, 0.8, 0.4) * 3.2 * a, a);

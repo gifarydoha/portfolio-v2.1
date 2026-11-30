@@ -342,8 +342,10 @@ export function treeGeometry(kind: TreeKind, seed: number, leafColor: THREE.Colo
       const ry = kind === 'sakura' ? s * 0.7 : kind === 'maple' ? s * 0.68 : s * 0.9;
       const leafType = kind === 'ginkgo' ? 0 : kind === 'maple' ? 1 : 2;
       const phase = rand() * Math.PI * 2;
-      const leafCards = kind === 'sakura' ? 54 : kind === 'maple' ? 64 : 72;
-      const leafScale = kind === 'sakura' ? .42 : kind === 'maple' ? .36 : .4;
+      // A few larger, overlapping leaf clusters preserve a readable crown at
+      // distance; many tiny cards dissolved into noise against the sky.
+      const leafCards = kind === 'sakura' ? 38 : kind === 'maple' ? 42 : 46;
+      const leafScale = kind === 'sakura' ? .62 : kind === 'maple' ? .55 : .58;
       parts.push(withAttrs(pad(c, rx, ry, s * 1.05, rand, leafCards, kind === 'ginkgo', leafScale), leafColor, sway, true, leafType, phase));
     }
   }
