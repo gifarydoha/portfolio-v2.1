@@ -148,6 +148,8 @@ Review of the files in `public/fonts` (30 Nov):
 | **Lemon Milk** | Light to Bold plus italics, caps only | befonts says "Demo / Trial". **Verify with the original author** before shipping. | Kickers, chapter labels, HUD (letterspaced caps) |
 | **Atyp** (Display, Text, Kido) | TRIAL / TEST builds | befonts says "Personal Use Only". The trial files show what look like crossed-through digits and are missing glyphs (`ü` fell back to another font). **Not usable on a public job-hunting site** unless a real licence is bought from the foundry. | Body text, if licensed |
 
+**Decided (30 Nov 2026): Doha chose Epoch.** Atyp is dropped.
+
 Recommendation:
 - **Epoch** for display.
 - **Lemon Milk Light/Regular** for labels, once the licence is verified.
