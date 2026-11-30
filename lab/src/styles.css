@@ -1,8 +1,15 @@
-/* Placeholder type: Space Grotesk stands in for Atyp / Lemon Milk / Epoch until the font files arrive. */
+@font-face {
+  font-family: 'Epoch';
+  src: url('../../public/fonts/epoch-font/Epoch-BF6881cf42e6637.otf') format('opentype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   --ink: #fff6e8;
   --scrim: 0, 0, 0;
-  --display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --display: 'Epoch', system-ui, sans-serif;
   --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --gutter: clamp(16px, 4vw, 64px);
   --ease: cubic-bezier(0.33, 1, 0.68, 1);

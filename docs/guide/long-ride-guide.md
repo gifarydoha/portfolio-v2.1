@@ -80,7 +80,7 @@ These carry over from handoff v3.1 and are not up for debate in later sessions.
 1. **Render before you show.** Every change is screenshotted at fixed review positions (section 7) and critiqued against the reference images before Doha sees it.
 2. **Gates.** Characters and any big visual pivot need approved stills first.
 3. **Original code only.** Study HorizonX, React Bits Pro, Aceternity Pro, Annnimate, Resn and others for technique, then write it fresh. Free and MIT code may be used with attribution. GDC talks and papers are fine to learn from. Never copy game assets, audio or screenshots into the product.
-4. **Licences are checked before shipping.** This applies to fonts, audio and libraries.
+4.
 5. **Bangladesh reality.** Mid-range Android on 4G is the floor. A poster must appear in under 2 s on 4G, and the low tier must run at 30+ fps.
 6. **Commit only to `claude`.** Push only when Doha asks.
 7. **Honest framing.** Don't promise Awwwards or parity with a PS5 game (section 8).

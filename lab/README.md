@@ -28,4 +28,4 @@ Structure:
 - `src/world/Painterly.ts` — painterly post filter
 - `src/ui/*` — HUD, sections, copy (`content.ts`, items marked TODO need confirming)
 
-Placeholder fonts: Space Grotesk + Hanken Grotesk (both SIL OFL) until the Atyp / Lemon Milk / Epoch files arrive.
+Typography: Epoch for display text and Hanken Grotesk for body text. Epoch is loaded from `../public/fonts/epoch-font`; its EULA forbids redistribution, so keep the repository private and do not publish the lab build with the font embedded.

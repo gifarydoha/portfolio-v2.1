@@ -5,18 +5,109 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 import { PainterlyEffect } from './Painterly';
-import { bladeGeometry, plumeGeometry, rng, treeGeometry, TreeKind } from './geometry';
+import { bladeGeometry, fiberAtlasTexture, flowerGeometry, leafAtlasTexture, plumeGeometry, rng, treeGeometry, TreeKind } from './geometry';
 import { applyPalette, extra, U } from './palette';
 import * as S from './shaders';
 import { pathX, RIDE_LENGTH, state, terrainH, Tier } from './state';
 
 const TIER = {
-  high: { grass: 140000, plumes: 9000, lilies: 7000, leaves: 700, fireflies: 320, dpr: [1, 1.5] as [number, number], post: true, msaa: 4 },
-  medium: { grass: 75000, plumes: 5000, lilies: 4000, leaves: 400, fireflies: 220, dpr: [1, 1.25] as [number, number], post: true, msaa: 0 },
-  low: { grass: 30000, plumes: 2200, lilies: 1800, leaves: 180, fireflies: 120, dpr: [1, 1] as [number, number], post: false, msaa: 0 },
+  high: { grass: 140000, plumes: 9000, lilies: 2800, cosmos: 2600, leaves: 700, fireflies: 320, butterflies: 70, birds: 18, dpr: [1, 1.5] as [number, number], post: true, msaa: 4 },
+  medium: { grass: 75000, plumes: 5000, lilies: 1300, cosmos: 1500, leaves: 400, fireflies: 220, butterflies: 36, birds: 12, dpr: [1, 1.25] as [number, number], post: true, msaa: 0 },
+  low: { grass: 30000, plumes: 2200, lilies: 600, cosmos: 520, leaves: 180, fireflies: 120, butterflies: 14, birds: 6, dpr: [1, 1] as [number, number], post: false, msaa: 0 },
 };
 
 const PATCH = new THREE.Vector2(44, 56);
+const WIND_SIZE = 64;
+const FIBER_ATLAS = fiberAtlasTexture();
+const LEAF_ATLAS = leafAtlasTexture();
+
+/** Updates one small world-space wind texture before any world materials render. */
+function WindField() {
+  const { gl, camera } = useThree();
+  const field = useMemo(() => {
+    const target = new THREE.WebGLRenderTarget(256, 256, {
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: false,
+      stencilBuffer: false,
+    });
+    target.texture.colorSpace = THREE.NoColorSpace;
+    const uniforms = { ...U };
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: S.windFieldVert,
+      fragmentShader: S.windFieldFrag,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const scene = new THREE.Scene();
+    scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    return { target, material, scene, camera };
+  }, [gl]);
+
+  useEffect(() => {
+    U.uWindField.value = field.target.texture;
+    U.uWindSize.value = WIND_SIZE;
+    return () => {
+      U.uWindField.value = null;
+      field.target.dispose();
+      field.material.dispose();
+      field.scene.children.forEach((child) => {
+        if (child instanceof THREE.Mesh) child.geometry.dispose();
+      });
+    };
+  }, [field]);
+
+  useFrame(() => {
+    U.uWindOrigin.value.set(camera.position.x - WIND_SIZE * 0.5, camera.position.z - WIND_SIZE * 0.5);
+    const previous = gl.getRenderTarget();
+    gl.setRenderTarget(field.target);
+    gl.render(field.scene, field.camera);
+    gl.setRenderTarget(previous);
+  }, -0.5);
+  return null;
+}
+
+/** Ping-pong trail target: cursor stamps flattening pressure and direction for about 2–3 s. */
+function TrailField() {
+  const { gl, camera } = useThree();
+  const field = useMemo(() => {
+    const options = { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false };
+    const a = new THREE.WebGLRenderTarget(128, 128, options);
+    const b = new THREE.WebGLRenderTarget(128, 128, options);
+    a.texture.colorSpace = b.texture.colorSpace = THREE.NoColorSpace;
+    const uniforms = { uPrevTrail: { value: b.texture }, uMouse: U.uMouse, uGust: U.uGust, uTrailSize: U.uTrailSize, uTrailOrigin: U.uTrailOrigin, uDelta: { value: 0 } };
+    const material = new THREE.ShaderMaterial({ uniforms, vertexShader: S.windFieldVert, fragmentShader: S.trailFieldFrag, depthTest: false, depthWrite: false });
+    const scene = new THREE.Scene();
+    scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+    return { a, b, material, scene, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  }, [gl]);
+  useEffect(() => {
+    const previous = gl.getRenderTarget();
+    gl.setRenderTarget(field.a); gl.clear(true, false, false);
+    gl.setRenderTarget(field.b); gl.clear(true, false, false);
+    gl.setRenderTarget(previous);
+    U.uTrailMap.value = field.a.texture;
+    return () => {
+      U.uTrailMap.value = null;
+      field.a.dispose(); field.b.dispose(); field.material.dispose();
+      field.scene.children.forEach((child) => { if (child instanceof THREE.Mesh) child.geometry.dispose(); });
+    };
+  }, [field, gl]);
+  useFrame((_, dt) => {
+    U.uTrailOrigin.value.set(camera.position.x - 14, camera.position.z - 14);
+    field.material.uniforms.uDelta.value = Math.min(dt, .05);
+    field.material.uniforms.uPrevTrail.value = field.b.texture;
+    const previous = gl.getRenderTarget();
+    gl.setRenderTarget(field.a); gl.render(field.scene, field.camera); gl.setRenderTarget(previous);
+    const swap = field.a; field.a = field.b; field.b = swap;
+    U.uTrailMap.value = field.a.texture;
+  }, -0.25);
+  return null;
+}
 
 /* ───────────────────────── Camera rig ───────────────────────── */
 
@@ -32,6 +123,7 @@ function Rig() {
     const d = Math.min(dt, 0.05);
     state.smooth = THREE.MathUtils.damp(state.smooth, state.progress, 3.2, d);
     const p = state.smooth;
+    U.uProgress.value = p;
     applyPalette(p);
 
     const z = -p * RIDE_LENGTH;
@@ -46,7 +138,7 @@ function Rig() {
     camera.lookAt(look);
 
     // cursor → ground (two refinement steps against the terrain height)
-    if (state.pointerActive) {
+    if (state.pointerActive || state.gust > 0.01) {
       ray.setFromCamera(pointer, camera);
       plane.constant = -terrainH(x, z - 6);
       if (ray.ray.intersectPlane(plane, hit)) {
@@ -91,7 +183,7 @@ function Ground() {
     [uCam],
   );
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(260, 300, 130, 150);
+    const g = new THREE.PlaneGeometry(260, 520, 130, 260);
     g.rotateX(-Math.PI / 2);
     return g;
   }, []);
@@ -99,10 +191,37 @@ function Ground() {
     if (!ref.current) return;
     // snap to the grid spacing so vertices don't swim
     const step = 2;
-    ref.current.position.set(Math.round(camera.position.x / step) * step, 0, Math.round((camera.position.z - 120) / step) * step);
+    ref.current.position.set(Math.round(camera.position.x / step) * step, 0, Math.round((camera.position.z - 230) / step) * step);
     uCam.value.copy(camera.position);
   });
   return <mesh ref={ref} geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+function GroundCover() {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const items = useMemo(() => {
+    const r = rng(812);
+    return Array.from({ length: 210 }, () => {
+      const z = -8 - r() * (RIDE_LENGTH - 18);
+      const side = r() > .5 ? 1 : -1;
+      const x = pathX(z) + side * (4 + r() * 44);
+      return { x, z, scale: .24 + r() * .72, rotation: r() * Math.PI * 2 };
+    });
+  }, []);
+  const geo = useMemo(() => new THREE.IcosahedronGeometry(.36, 0), []);
+  const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: U, vertexShader: S.rockVert, fragmentShader: S.rockFrag }), []);
+  useEffect(() => {
+    if (!ref.current) return;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    items.forEach((item, i) => {
+      q.setFromEuler(new THREE.Euler(item.rotation * .4, item.rotation, item.rotation * .2));
+      s.set(item.scale * 1.3, item.scale * .65, item.scale);
+      m.compose(new THREE.Vector3(item.x, terrainH(item.x, item.z) + item.scale * .12, item.z), q, s);
+      ref.current!.setMatrixAt(i, m);
+    });
+    ref.current.instanceMatrix.needsUpdate = true;
+  }, [items]);
+  return <instancedMesh ref={ref} args={[geo, mat, items.length]} frustumCulled={false} />;
 }
 
 /* ───────────────────────── Grass + plumes ───────────────────────── */
@@ -110,7 +229,7 @@ function Ground() {
 function Field({ count, plume }: { count: number; plume: boolean }) {
   const uCam = useMemo(() => ({ value: new THREE.Vector3() }), []);
   const geo = useMemo(() => {
-    const g = plume ? plumeGeometry(10) : bladeGeometry(5);
+    const g = plume ? plumeGeometry(10) : bladeGeometry(7);
     const r = rng(plume ? 7 : 3);
     const off = new Float32Array(count * 4);
     for (let i = 0; i < count; i++) {
@@ -126,7 +245,7 @@ function Field({ count, plume }: { count: number; plume: boolean }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { ...U, uCam, uPatch: { value: PATCH }, uPlumeMode: { value: plume ? 1 : 0 } },
+        uniforms: { ...U, uCam, uPatch: { value: PATCH }, uPlumeMode: { value: plume ? 1 : 0 }, uFiberAtlas: { value: FIBER_ATLAS } },
         vertexShader: S.grassVert,
         fragmentShader: S.grassFrag,
         side: THREE.DoubleSide,
@@ -224,7 +343,7 @@ function placeTrees(seed: number, zFrom: number, zTo: number, count: number, min
 
 function TreeSet({ kind, color, seeds, placements }: { kind: TreeKind; color: string; seeds: number[]; placements: Placement[] }) {
   const geos = useMemo(() => seeds.map((s) => treeGeometry(kind, s, new THREE.Color(color))), [kind, color, seeds]);
-  const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: U, vertexShader: S.treeVert, fragmentShader: S.treeFrag, side: THREE.DoubleSide }), []);
+  const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: { ...U, uLeafAtlas: { value: LEAF_ATLAS } }, vertexShader: S.treeVert, fragmentShader: S.treeFrag, side: THREE.DoubleSide }), []);
   const groups = useMemo(() => {
     const g: Placement[][] = seeds.map(() => []);
     placements.forEach((p, i) => g[i % seeds.length].push(p));
@@ -273,12 +392,12 @@ function Forest() {
   );
   return (
     <>
-      <TreeSet kind="broad" color="#e8a21c" seeds={[101, 102, 103]} placements={sets.ginkgo} />
+      <TreeSet kind="ginkgo" color="#e8a21c" seeds={[101, 102, 103]} placements={sets.ginkgo} />
       <TreeSet kind="pine" color="#253018" seeds={[201, 202, 203]} placements={sets.pinesA} />
-      <TreeSet kind="broad" color="#a8201c" seeds={[301, 302]} placements={sets.maple} />
+      <TreeSet kind="maple" color="#a8201c" seeds={[301, 302]} placements={sets.maple} />
       <TreeSet kind="pine" color="#253018" seeds={[204, 205]} placements={sets.pinesB} />
       <TreeSet kind="pine" color="#24301a" seeds={[206, 207, 208]} placements={sets.pinesC} />
-      <TreeSet kind="broad" color="#efe6e4" seeds={[401, 402]} placements={sets.blossom} />
+      <TreeSet kind="sakura" color="#f3cbd0" seeds={[401, 402]} placements={sets.blossom} />
     </>
   );
 }
@@ -287,15 +406,7 @@ function Forest() {
 
 function Lilies({ count }: { count: number }) {
   const geo = useMemo(() => {
-    const plane = new THREE.PlaneGeometry(1, 1);
-    const plane2 = plane.clone().rotateY(Math.PI / 2);
-    const g = new THREE.InstancedBufferGeometry();
-    const p = new Float32Array([...plane.attributes.position.array, ...plane2.attributes.position.array]);
-    const uv = new Float32Array([...plane.attributes.uv.array, ...plane2.attributes.uv.array]);
-    const i0 = Array.from(plane.index!.array);
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    g.setIndex([...i0, ...i0.map((i) => i + 4)]);
+    const g = flowerGeometry(5);
     const r = rng(9);
     const a = new Float32Array(count * 3);
     const z0 = ZONE(0.24), z1 = ZONE(0.56);
@@ -318,9 +429,33 @@ function Lilies({ count }: { count: number }) {
     return g;
   }, [count]);
   const mat = useMemo(
-    () => new THREE.ShaderMaterial({ uniforms: U, vertexShader: S.lilyVert, fragmentShader: S.lilyFrag, side: THREE.DoubleSide }),
+    () => new THREE.ShaderMaterial({ uniforms: { ...U, uCosmos: { value: 0 } }, vertexShader: S.lilyVert, fragmentShader: S.lilyFrag, side: THREE.DoubleSide }),
     [],
   );
+  return <mesh geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+function Cosmos({ count }: { count: number }) {
+  const geo = useMemo(() => {
+    const g = flowerGeometry(4);
+    const r = rng(1301);
+    const a = new Float32Array(count * 3);
+    const z0 = ZONE(0.82), z1 = ZONE(0.99);
+    let n = 0;
+    while (n < count) {
+      const z = THREE.MathUtils.lerp(z0, z1, r());
+      const off = (r() - 0.5) * 55;
+      if (Math.abs(off) < 3.4) continue;
+      const x = pathX(z) + off;
+      const patch = Math.sin(x * .12 + z * .04) * Math.cos(z * .11);
+      if (patch < -.55 && r() > .12) continue;
+      a[n * 3] = x; a[n * 3 + 1] = z; a[n * 3 + 2] = r(); n++;
+    }
+    g.setAttribute('aPos', new THREE.InstancedBufferAttribute(a, 3));
+    g.instanceCount = count;
+    return g;
+  }, [count]);
+  const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: { ...U, uCosmos: { value: 1 } }, vertexShader: S.lilyVert, fragmentShader: S.lilyFrag, side: THREE.DoubleSide }), []);
   return <mesh geometry={geo} material={mat} frustumCulled={false} />;
 }
 
@@ -328,6 +463,11 @@ function Lilies({ count }: { count: number }) {
 
 function Leaves({ count }: { count: number }) {
   const uCam = useMemo(() => ({ value: new THREE.Vector3() }), []);
+  const emitters = useMemo(() => [
+    ...placeTrees(11, -6, ZONE(0.3), 16, 10, 34),
+    ...placeTrees(21, ZONE(0.28), ZONE(0.55), 9, 10, 36),
+    ...placeTrees(41, ZONE(0.85), -RIDE_LENGTH - 70, 8, 9, 30),
+  ], []);
   const geo = useMemo(() => {
     const base = new THREE.PlaneGeometry(1, 1);
     const g = new THREE.InstancedBufferGeometry();
@@ -336,11 +476,17 @@ function Leaves({ count }: { count: number }) {
     g.setAttribute('uv', base.attributes.uv);
     const r = rng(5);
     const s = new Float32Array(count * 4);
-    for (let i = 0; i < s.length; i++) s[i] = r();
+    const origin = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      s[i * 4] = r(); s[i * 4 + 1] = r(); s[i * 4 + 2] = r(); s[i * 4 + 3] = r();
+      const tree = emitters[Math.floor(r() * emitters.length)];
+      origin[i * 3] = tree.x; origin[i * 3 + 1] = terrainH(tree.x, tree.z) + tree.s * (6.5 + r() * 2.5); origin[i * 3 + 2] = tree.z;
+    }
     g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(s, 4));
+    g.setAttribute('aOrigin', new THREE.InstancedBufferAttribute(origin, 3));
     g.instanceCount = count;
     return g;
-  }, [count]);
+  }, [count, emitters]);
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -385,6 +531,32 @@ function Fireflies({ count }: { count: number }) {
   return <points geometry={geo} material={mat} frustumCulled={false} />;
 }
 
+function SeasonalPoints({ count, birds = false }: { count: number; birds?: boolean }) {
+  const uCam = useMemo(() => ({ value: new THREE.Vector3() }), []);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const geo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    const r = rng(birds ? 331 : 330);
+    const seeds = new Float32Array(count * 4);
+    for (let i = 0; i < seeds.length; i++) seeds[i] = r();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 4));
+    return g;
+  }, [count, birds]);
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    uniforms: { ...U, uCam, uPixelRatio: { value: dpr } },
+    vertexShader: birds ? S.birdVert : S.butterflyVert,
+    fragmentShader: birds ? S.birdFrag : S.butterflyFrag,
+    transparent: true,
+    depthWrite: false,
+  }), [uCam, dpr, birds]);
+  useFrame(({ camera }) => uCam.value.copy(camera.position));
+  return <points geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+function Butterflies({ count }: { count: number }) { return <SeasonalPoints count={count} />; }
+function Birds({ count }: { count: number }) { return <SeasonalPoints count={count} birds />; }
+
 /* ───────────────────────── Post ───────────────────────── */
 
 const PAINT = (() => {
@@ -421,18 +593,24 @@ export default function World({ tier }: { tier: Tier }) {
       onCreated={({ gl }) => gl.setClearColor('#000000')}
     >
       <Rig />
+      <WindField />
+      <TrailField />
       <Sky />
       <Ridge dist={430} height={80} seed={4} depth={1} canopy={0} follow={0.98} peaks />
       <Ridge dist={280} height={30} seed={3} depth={0.72} canopy={0.5} follow={0.92} peaks />
       <Ridge dist={170} height={14} seed={2} depth={0.45} canopy={1} follow={0.8} />
       <Ridge dist={110} height={6} seed={11} depth={0.22} canopy={1.3} follow={0.6} />
       <Ground />
+      <GroundCover />
       <Forest />
       <Field count={t.grass} plume={false} />
       <Field count={t.plumes} plume />
       <Lilies count={t.lilies} />
+      <Cosmos count={t.cosmos} />
       <Leaves count={t.leaves} />
       <Fireflies count={t.fireflies} />
+      <Butterflies count={t.butterflies} />
+      <Birds count={t.birds} />
       {t.post && <Post msaa={t.msaa} />}
     </Canvas>
   );

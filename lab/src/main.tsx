@@ -1,5 +1,4 @@
 import '@fontsource-variable/hanken-grotesk';
-import '@fontsource-variable/space-grotesk';
 import './styles.css';
 
 import { StrictMode } from 'react';

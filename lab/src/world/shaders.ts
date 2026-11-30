@@ -13,11 +13,19 @@ uniform vec3 uSunDir;
 uniform vec3 uAmbient;
 uniform vec3 uHorizon;
 uniform float uNight;
+uniform sampler2D uWindField;
+uniform vec2 uWindOrigin;
+uniform float uWindSize;
+uniform sampler2D uTrailMap;
+uniform vec2 uTrailOrigin;
+uniform float uTrailSize;
 
 float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
   return mix(mix(hash12(i), hash12(i+vec2(1,0)), u.x), mix(hash12(i+vec2(0,1)), hash12(i+vec2(1,1)), u.x), u.y); }
 float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<5;i++){ v += a*vnoise(p); p = p*2.03 + 17.1; a *= 0.5; } return v; }
+vec3 sampleWind(vec2 worldXZ){ vec2 uv=clamp((worldXZ-uWindOrigin)/uWindSize,vec2(.002),vec2(.998)); vec4 w=texture2D(uWindField,uv); vec2 flow=w.rg*2.0-1.0; float strength=length(flow); return vec3(flow/max(strength,.001),clamp(strength+w.b*.55,0.0,1.0)); }
+vec3 sampleTrail(vec2 worldXZ){ vec2 uv=clamp((worldXZ-uTrailOrigin)/uTrailSize,vec2(.002),vec2(.998)); vec4 t=texture2D(uTrailMap,uv); return vec3(normalize(t.rg*2.0-1.0),t.b); }
 
 float pathX(float z){ return sin(z*0.035)*6.0 + sin(z*0.011+1.3)*10.0; }
 float terrainH(vec2 p){
@@ -34,11 +42,78 @@ vec3 applyFog(vec3 col, vec3 worldPos, vec3 camPos){
   float dist = length(d);
   vec3 v = d / max(dist, 1e-4);
   float f = 1.0 - exp(-pow(dist * uFogDensity, 1.5));
-  float mist = exp(-max(worldPos.y + 0.6, 0.0) * 0.55) * (1.0 - exp(-dist * 0.035)) * 0.55;
+  vec3 wind = sampleWind(worldPos.xz);
+  vec2 mistDrift = wind.xy * uTime * .018;
+  float mistShape = smoothstep(.28, .76, fbm(worldPos.xz * .025 - mistDrift));
+  float mist = exp(-max(worldPos.y + 0.6, 0.0) * 0.55) * (1.0 - exp(-dist * 0.035)) * (.28 + mistShape * .38) * (0.72 + wind.z * .22);
   f = clamp(f + mist * (1.0 - f), 0.0, 1.0);
   float s = pow(max(dot(v, uSunDir), 0.0), 6.0);
   vec3 fc = mix(uFogColor, uHorizon, 0.35) + uSunColor * s * 0.55 * (1.0 - uNight * 0.6);
   return mix(col, fc, f);
+}
+`;
+
+/** A low-resolution world-space wind map shared by every moving plant system. */
+export const windFieldVert = /* glsl */ `
+varying vec2 vUv;
+void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+
+export const windFieldFrag = /* glsl */ `
+uniform float uTime;
+uniform vec2 uWindOrigin;
+uniform float uWindSize;
+uniform vec3 uMouse;
+uniform float uGust;
+varying vec2 vUv;
+float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p), u=f*f*(3.0-2.0*f); return mix(mix(hash12(i),hash12(i+vec2(1,0)),u.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),u.x),u.y); }
+float fbm(vec2 p){ float n=0.0, a=.5; for(int i=0;i<4;i++){ n+=noise(p)*a; p=p*2.02+17.1; a*=.5; } return n; }
+void main(){
+  vec2 world = uWindOrigin + vUv * uWindSize;
+  vec2 q = world * .075 + vec2(uTime*.035, -uTime*.021);
+  float e=.035;
+  float dx=fbm(q+vec2(e,0.0))-fbm(q-vec2(e,0.0));
+  float dy=fbm(q+vec2(0.0,e))-fbm(q-vec2(0.0,e));
+  vec2 flow=normalize(vec2(dy,-dx)+vec2(.45,.16));
+  float strength=.34 + fbm(q*.55+vec2(4.2,-2.7))*.48;
+  float gust=0.0;
+  // Four broad gust fronts travel across world space with staggered timing.
+  for(int i=0;i<4;i++){
+    float fi=float(i);
+    float life=fract(uTime*(.105+fi*.009)+fi*.237);
+    float alive=smoothstep(.02,.16,life)*(1.0-smoothstep(.76,.99,life));
+    vec2 center=vec2(uWindOrigin.x-14.0+life*(uWindSize+28.0), uWindOrigin.y+uWindSize*(.18+fi*.205)+sin(uTime*.32+fi*2.1)*5.0);
+    vec2 delta=(world-center)/vec2(8.5,5.5);
+    gust=max(gust, exp(-dot(delta,delta)*1.35)*alive);
+  }
+  float click=exp(-dot((world-uMouse.xz)/5.0,(world-uMouse.xz)/5.0))*uGust;
+  vec2 away=normalize(world-uMouse.xz+vec2(.001));
+  flow=normalize(flow+away*click*1.8);
+  strength=clamp(strength+click*.65,0.0,1.0);
+  float turbulence=clamp(abs(dx-dy)*8.0 + noise(q*3.0)*.45,0.0,1.0);
+  gl_FragColor=vec4(flow*strength*.5+.5,gust,turbulence);
+}
+`;
+
+export const trailFieldFrag = /* glsl */ `
+uniform sampler2D uPrevTrail;
+uniform vec3 uMouse;
+uniform float uGust;
+uniform float uTrailSize;
+uniform vec2 uTrailOrigin;
+uniform float uDelta;
+varying vec2 vUv;
+void main(){
+  vec2 world=uTrailOrigin+vUv*uTrailSize;
+  vec4 old=texture2D(uPrevTrail,vUv)*exp(-uDelta*.48);
+  vec2 delta=world-uMouse.xz;
+  float stamp=exp(-dot(delta,delta)*.16)*max(uGust,.11);
+  vec2 away=normalize(delta+vec2(.001));
+  vec2 oldDir=old.rg*2.0-1.0;
+  vec2 dir=normalize(mix(oldDir,away,stamp/max(old.b+stamp,.001)));
+  float pressure=clamp(old.b+stamp*.6,0.0,1.0);
+  gl_FragColor=vec4(dir*.5+.5,pressure,1.0);
 }
 `;
 
@@ -118,6 +193,8 @@ varying vec2 vUv;
 varying float vFade;
 varying float vWindV;
 varying float vPatch;
+varying vec3 vBladeNormal;
+varying float vLod;
 
 void main(){
   float t = position.y;
@@ -133,7 +210,8 @@ void main(){
   float ahead = uCam.z - base.y;
   float fade = smoothstep(uPatch.y - 6.0, uPatch.y - 18.0, ahead) * smoothstep(-6.0, -2.0, ahead);
   // patchy clumps: some areas taller and denser
-  float clump = fbm(base * 0.09);
+  vec2 clumpCell = floor(base * 0.42 + vec2(sin(base.y * .11), cos(base.x * .09)) * .35);
+  float clump = hash12(clumpCell);
   vFade = fade;
 
   float H;
@@ -141,10 +219,12 @@ void main(){
     float near = smoothstep(3.5, 7.0, length(base - uCam.xz));
     H = (1.25 + vRand * 0.75) * smoothstep(0.35, 0.6, clump) * dens * fade * near;
   } else {
-    H = (0.45 + vRand * 0.55 + clump * 0.5) * mix(0.35, 1.0, dens) * fade;
+    H = (0.42 + clump * 0.68 + vRand * 0.12) * mix(0.35, 1.0, dens) * fade;
   }
 
-  float width = uPlumeMode > 0.5 ? 0.11 : 0.055 + vRand2 * 0.03;
+  float farRing = smoothstep(15.0, 26.0, length(base - uCam.xz));
+  vLod = farRing;
+  float width = (uPlumeMode > 0.5 ? 0.11 : 0.055 + vRand2 * 0.03) * mix(1.0, 1.55, farRing);
   float profile;
   if (uPlumeMode > 0.5) {
     // thin stem, feathery head from t=0.55
@@ -159,27 +239,27 @@ void main(){
   p.xz = mat2(ca, -sa, sa, ca) * p.xz;
 
   // static lean + wind
-  vec2 windDir = normalize(vec2(1.0, 0.35));
-  float w = sin(uTime * 1.5 + base.x * 0.22 + base.y * 0.17) * 0.5
-          + sin(uTime * 2.6 + base.x * 0.61 - base.y * 0.33) * 0.22
-          + (vnoise(base * 0.15 + vec2(uTime * 0.6, 0.0)) - 0.5) * 0.8;
-  w = (w * 0.55 + 0.5) * uWind + uGust * 1.4;
-  // travelling gusts: bands of wind that roll across the field
-  float wave = smoothstep(0.55, 1.0, sin(base.x * 0.12 + base.y * 0.05 - uTime * 1.1) * 0.5 + 0.5);
-  w += wave * 0.45 * uWind;
-  vWindV = wave;
+  vec3 wind = sampleWind(base);
+  vec2 windDir = wind.xy;
+  float w = wind.z * uWind;
+  vWindV = wind.z;
   vPatch = fbm(base * 0.035 + 3.0);
   float bend = t * t;
-  vec2 lean = vec2(cos(vRand * 9.0), sin(vRand * 9.0)) * 0.18;
+  float clumpAngle = hash12(clumpCell + 9.1) * 6.2831;
+  vec2 lean = vec2(cos(clumpAngle), sin(clumpAngle)) * 0.13;
   vec2 disp = (windDir * w * (uPlumeMode > 0.5 ? 0.75 : 0.5) + lean) * bend * H;
+  if (uPlumeMode > .5) disp += windDir * sin(uTime * 1.6 + base.x * .11 + base.y * .08 - 1.05) * .12 * bend * H;
 
-  // the cursor parts the grass
-  vec2 toM = base - uMouse.xz;
-  float md = length(toM);
-  disp += (toM / max(md, 1e-3)) * smoothstep(2.4, 0.0, md) * bend * H * 1.1;
+  // A fading world-space trail bends blades outward and down.
+  vec3 trail = sampleTrail(base);
+  disp += trail.xy * trail.z * bend * H * 1.35;
+  disp *= 1.0 - trail.z * .38;
 
   p.xz += disp;
   p.y -= dot(disp, disp) * 0.45 / max(H, 0.2) * t;
+
+  vec2 localN = mat2(ca, -sa, sa, ca) * vec2(position.x * .95, 1.0);
+  vBladeNormal = normalize(vec3(localN.x, 0.0, localN.y));
 
   vec3 world = vec3(base.x, h, base.y) + p;
   vWorld = world;
@@ -195,6 +275,7 @@ uniform vec3 uGrassTip2;
 uniform vec3 uPlume;
 uniform float uTranslucency;
 uniform float uPlumeMode;
+uniform sampler2D uFiberAtlas;
 varying float vT;
 varying float vRand;
 varying float vRand2;
@@ -203,8 +284,11 @@ varying vec2 vUv;
 varying float vFade;
 varying float vWindV;
 varying float vPatch;
+varying vec3 vBladeNormal;
+varying float vLod;
 
 void main(){
+  if (uPlumeMode < .5 && vLod > 0.0 && vRand2 < vLod * .48) discard;
   vec3 V = normalize(vWorld - cameraPosition);
   float back = pow(max(dot(V, uSunDir), 0.0), 2.5);
   float alpha = 1.0;
@@ -215,9 +299,9 @@ void main(){
     // feathery head: fine fibres along the plume, ragged edge
     float edge = abs(vUv.x - 0.5) * 2.0;
     // soft fibres: fine streaks along the plume with a frayed outline
-    float fib = vnoise(vec2(vUv.x * 26.0 + vRand * 9.0, vT * 6.0)) ;
+    float fib = texture2D(uFiberAtlas, vec2(fract(vUv.x * 1.35 + vRand), vT)).a;
     float fray = vnoise(vec2(vT * 60.0, vRand * 30.0));
-    float a = head * smoothstep(1.0, 0.55, edge + fray * 0.35) * smoothstep(0.15, 0.55, fib + 0.35);
+    float a = head * smoothstep(1.0, 0.55, edge + fray * 0.35) * smoothstep(0.12, 0.52, fib + vnoise(vec2(vUv.x * 24.0, vT * 18.0)) * .18);
     alpha = mix(1.0, a, head);
     vec3 stem = mix(uGrassBase, uGrassTip2, vT);
     col = mix(stem, uPlume * (0.75 + 0.35 * vRand), head);
@@ -230,7 +314,9 @@ void main(){
     col = mix(uGrassBase, tip, pow(vT, 1.15));
     col *= mix(0.35, 1.0, smoothstep(0.0, 0.6, vT)); // contact shadow at the roots
     col *= uAmbient * 0.8 + 0.6;
-    col += uSunColor * back * vT * vT * 1.1 * uTranslucency;
+    vec3 N = normalize(gl_FrontFacing ? vBladeNormal : -vBladeNormal);
+    float sheen = pow(max(dot(reflect(-uSunDir, N), -V), 0.0), 26.0);
+    col += uSunColor * back * vT * vT * 1.1 * uTranslucency + uSunColor * sheen * .24;
   }
 
   if (alpha < 0.5) discard;
@@ -259,6 +345,7 @@ ${common}
 uniform vec3 uGround;
 uniform vec3 uGrassTip;
 uniform vec3 uGrassBase;
+uniform float uFirefly;
 varying vec3 vWorld;
 void main(){
   float pathD = abs(vWorld.x - pathX(vWorld.z));
@@ -271,6 +358,11 @@ void main(){
   float trail = smoothstep(1.6, 0.6, pathD + (n - 0.5) * 0.8);
   vec3 col = mix(field, dirt, trail);
   col *= uAmbient * 0.7 + 0.6;
+  vec2 glowCell = floor(vWorld.xz * .2);
+  vec2 glowCenter = (glowCell + vec2(hash12(glowCell + 3.1), hash12(glowCell + 8.7))) * 5.0;
+  float glow = exp(-dot(vWorld.xz - glowCenter, vWorld.xz - glowCenter) * .42) * step(.87, hash12(glowCell + 14.2));
+  glow *= (.72 + .28 * sin(uTime * 1.8 + hash12(glowCell) * 18.0)) * uFirefly;
+  col += vec3(.12,.36,.46) * glow * .48;
   col = applyFog(col, vWorld, cameraPosition);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -324,23 +416,31 @@ ${common}
 attribute vec3 aColor;
 attribute float aSway;    // per-vertex sway weight (0 trunk base … 1 canopy edge)
 attribute float aSeed;    // per-card random, -1 for bark
+attribute float aLeafType;
+attribute float aPhase;
 varying vec3 vNormalW;
 varying vec3 vWorld;
 varying vec3 vColor;
 varying float vSway;
 varying float vSeed;
+varying float vLeafType;
+varying float vPhase;
 varying vec2 vUv;
 void main(){
   vColor = aColor;
   vSway = aSway;
   vSeed = aSeed;
+  vLeafType = aLeafType;
+  vPhase = aPhase;
   vUv = uv;
   mat4 m = modelMatrix * instanceMatrix;
   vec4 wp = m * vec4(position, 1.0);
   float ph = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.17;
-  float flutter = aSeed > 0.0 ? sin(uTime * 3.0 + aSeed * 40.0) * 0.03 : 0.0;
-  wp.x += (sin(uTime * 0.9 + ph) * 0.12 + flutter) * aSway;
-  wp.z += cos(uTime * 0.7 + ph) * 0.06 * aSway;
+  vec3 wind = sampleWind(wp.xz);
+  float branch = sin(uTime * 1.35 + ph + aPhase + position.y * .16) * .08;
+  float flutter = aSeed > 0.0 ? sin(uTime * 5.0 + aSeed * 40.0 + aPhase) * 0.045 : 0.0;
+  vec2 bend = wind.xy * wind.z * (0.10 + branch + flutter) * aSway;
+  wp.xz += bend;
   vWorld = wp.xyz;
   vNormalW = normalize(mat3(m) * normal);
   gl_Position = projectionMatrix * viewMatrix * wp;
@@ -350,24 +450,24 @@ void main(){
 export const treeFrag = /* glsl */ `
 ${common}
 uniform float uTranslucency;
+uniform sampler2D uLeafAtlas;
 varying vec3 vNormalW;
 varying vec3 vWorld;
 varying vec3 vColor;
 varying float vSway;
 varying float vSeed;
+varying float vLeafType;
 varying vec2 vUv;
 void main(){
   bool leaf = vSeed >= 0.0;
+  float camD = length(vWorld - cameraPosition);
   float edgeShade = 1.0;
   if (leaf) {
-    // ragged clump of small leaves cut out of each card
-    vec2 q = vUv - 0.5;
-    float r = length(q) * 2.0;
-    float n = fbm(vUv * 4.5 + vSeed * 31.0);
-    float scallop = vnoise(vec2(atan(q.y, q.x) * 3.0 + vSeed * 20.0, vSeed * 7.0));
-    float m = r + (n - 0.5) * 0.85 + (scallop - 0.5) * 0.35;
-    if (m > 0.78) discard;
-    edgeShade = mix(1.0, 0.82, smoothstep(0.2, 0.78, m));
+    if ((camD > 120.0 && vSeed < .82) || (camD > 40.0 && vSeed < .22)) discard;
+    vec2 atlasUv=vec2((clamp(vLeafType,0.0,3.0)+vUv.x)*.25,vUv.y);
+    float mask=texture2D(uLeafAtlas,atlasUv).a;
+    if(mask<.28) discard;
+    edgeShade=mix(.82,1.0,smoothstep(.28,.82,mask));
   }
   vec3 N = normalize(vNormalW);
   if (!gl_FrontFacing && !leaf) N = -N;
@@ -396,20 +496,23 @@ void main(){
 export const lilyVert = /* glsl */ `
 ${common}
 attribute vec3 aPos;     // world x, z, rand
+attribute float aPart;
 uniform float uWind;
+uniform float uCosmos;
 varying vec2 vUv;
 varying vec3 vWorld;
 varying float vRand;
+varying float vPart;
 void main(){
-  vUv = uv; vRand = aPos.z;
+  vUv = uv; vRand = aPos.z; vPart = aPart;
   float h = terrainH(aPos.xy);
-  float size = 0.26 + aPos.z * 0.14;
+  float size = mix(.24 + aPos.z * .05, .32 + aPos.z * .05, uCosmos);
   vec3 p = position * size;
-  float ang = aPos.z * 40.0;
-  float ca = cos(ang), sa = sin(ang);
-  p.xz = mat2(ca, -sa, sa, ca) * p.xz;
-  p.y += 0.85 + aPos.z * 0.35;  // on a stem, above the grass
-  p.x += sin(uTime * 1.5 + aPos.x * 0.3) * 0.05 * uWind;
+  vec3 wind = sampleWind(aPos.xy);
+  float sway = sin(uTime * 1.3 + aPos.x * .19 + aPos.y * .11);
+  p.xz += wind.xy * wind.z * (p.y + .25) * .22 * uWind;
+  p.x += sway * .025 * p.y;
+  p.y += .56 + aPos.z * .1;
   vec3 world = vec3(aPos.x, h, aPos.y) + p;
   vWorld = world;
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
@@ -419,26 +522,25 @@ void main(){
 export const lilyFrag = /* glsl */ `
 ${common}
 uniform float uTranslucency;
-uniform float uBloomAmt;
+uniform float uCosmos;
+uniform vec3 uLeaf;
+uniform vec3 uPlume;
+uniform vec3 uGrassBase;
+uniform vec3 uGrassTip2;
 varying vec2 vUv;
 varying vec3 vWorld;
 varying float vRand;
+varying float vPart;
 void main(){
-  // radial spidery flower: thin curled petals + long stamens
-  vec2 q = vUv * 2.0 - 1.0;
-  float r = length(q);
-  float a = atan(q.y, q.x);
-  float petals = abs(cos(a * 3.0 + vRand * 6.0));
-  float stamens = abs(cos(a * 6.0 + 0.5));
-  float shape = max(smoothstep(0.62, 0.0, r) * smoothstep(0.35, 0.9, petals) * 1.2,
-                    step(r, 0.95) * smoothstep(0.93, 0.995, stamens) * step(0.25, r));
-  shape = max(shape, smoothstep(0.28, 0.0, r));
-  if (shape < 0.5) discard;
+  float edge = abs(vUv.x - .5) * 2.0;
+  if (vPart < .5 && edge > .94) discard;
+  vec3 cosmosPetal = vRand < .34 ? vec3(.95,.31,.42) : vRand < .67 ? vec3(.98,.88,.72) : vec3(.98,.69,.25);
+  vec3 petal = mix(uLeaf, cosmosPetal, uCosmos);
+  vec3 blossom = vPart > 1.5 ? mix(uGrassBase,uGrassTip2,.45) : mix(petal, mix(uPlume, vec3(1.0,.73,.3), .55), vPart);
   vec3 V = normalize(vWorld - cameraPosition);
   float back = pow(max(dot(V, uSunDir), 0.0), 2.5);
-  vec3 col = vec3(0.62, 0.035, 0.06) * (0.75 + 0.5 * vRand);
-  col *= uAmbient * 0.9 + 0.7;
-  col += vec3(1.0, 0.25, 0.2) * back * 0.8 * uTranslucency;
+  vec3 col = blossom * (uAmbient * .72 + .62);
+  col += uSunColor * back * (.32 + .5 * uTranslucency);
   col = applyFog(col, vWorld, cameraPosition);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -450,11 +552,12 @@ void main(){
 export const leafVert = /* glsl */ `
 ${common}
 attribute vec4 aSeed;
+attribute vec3 aOrigin;
 uniform vec3 uCam;
-uniform float uGust;
 varying float vShade;
 varying vec2 vUv;
 varying vec3 vWorld;
+varying float vLife;
 mat3 rot(vec3 a){
   vec3 s = sin(a), c = cos(a);
   return mat3(c.y*c.z, c.y*s.z, -s.y,
@@ -463,15 +566,16 @@ mat3 rot(vec3 a){
 }
 void main(){
   vUv = uv;
-  vec3 box = vec3(34.0, 9.0, 40.0);
-  float t = uTime * (0.35 + aSeed.w * 0.35);
-  vec3 p0 = aSeed.xyz * box;
-  p0.y -= t;
-  p0.x += t * 0.9 + uGust * 3.0 + sin(t * 1.3 + aSeed.w * 20.0) * 0.8;
-  vec3 minC = vec3(uCam.x - box.x * 0.5, uCam.y - 2.5, uCam.z - box.z + 4.0);
-  vec3 wp = minC + mod(p0 - minC, box);
-  vec3 a = vec3(t * 2.1 + aSeed.x * 9.0, t * 1.7 + aSeed.y * 9.0, t * 1.3);
+  float t = mod(uTime * (0.32 + aSeed.w * 0.22) + aSeed.w * 5.8, 5.8);
+  float fall = min(t, 4.4);
+  vec3 wp = aOrigin + vec3((aSeed.x-.5)*4.0, 0.0, (aSeed.z-.5)*4.0);
+  vec3 wind = sampleWind(wp.xz);
+  wp.xz += wind.xy * wind.z * fall * .48 + vec2(sin(t*1.8+aSeed.y*13.0),cos(t*1.3+aSeed.x*11.0)) * .22 * sin(min(t,4.4));
+  wp.y = max(aOrigin.y + aSeed.y * 1.4 - fall, terrainH(wp.xz) + .025);
+  vec3 a = vec3(t * 1.8 + aSeed.x * 9.0, t * 1.4 + aSeed.y * 9.0, t * 1.2);
+  a *= 1.0 - smoothstep(4.3, 5.8, t);
   vec3 lp = rot(a) * (position * (0.07 + aSeed.w * 0.05));
+  vLife = t;
   vShade = 0.6 + 0.4 * abs((rot(a) * vec3(0.0, 0.0, 1.0)).y);
   vec3 world = wp + lp;
   vWorld = world;
@@ -486,6 +590,7 @@ uniform float uLeafAmount;
 varying float vShade;
 varying vec2 vUv;
 varying vec3 vWorld;
+varying float vLife;
 void main(){
   vec2 q = vUv * 2.0 - 1.0;
   // fan/teardrop shape — reads as ginkgo leaf, petal or maple at this size
@@ -496,7 +601,7 @@ void main(){
   float back = pow(max(dot(V, uSunDir), 0.0), 2.0);
   vec3 col = uLeaf * vShade * (uAmbient * 0.6 + 0.7) + uSunColor * back * 0.6;
   col = applyFog(col, vWorld, cameraPosition);
-  gl_FragColor = vec4(col, uLeafAmount);
+  gl_FragColor = vec4(col, uLeafAmount * mix(1.0, .45, smoothstep(4.25, 5.8, vLife)));
   #include <colorspace_fragment>
 }
 `;
@@ -516,6 +621,8 @@ void main(){
   p0 += vec3(sin(t * 1.3 + aSeed.w * 30.0), sin(t * 2.1 + aSeed.x * 20.0) * 0.25, cos(t * 1.1 + aSeed.y * 25.0)) * 1.4;
   vec3 minC = vec3(uCam.x - box.x * 0.5, 0.0, uCam.z - box.z + 3.0);
   vec3 wp = minC + mod(p0 - minC, box);
+  vec3 wind = sampleWind(wp.xz);
+  wp.xz += wind.xy * wind.z * .75;
   wp.y += terrainH(wp.xz) + 0.25;
   vBlink = smoothstep(0.35, 1.0, sin(uTime * (1.2 + aSeed.w) + aSeed.x * 40.0) * 0.5 + 0.5);
   vec4 mv = viewMatrix * vec4(wp, 1.0);
@@ -533,5 +640,90 @@ void main(){
   a = pow(a, 2.2) * vBlink * uFirefly;
   if (a < 0.01) discard;
   gl_FragColor = vec4(vec3(1.0, 0.8, 0.4) * 3.2 * a, a);
+}
+`;
+
+/* ───────────────────────── Butterflies and dusk birds ───────────────────────── */
+export const butterflyVert = /* glsl */ `
+${common}
+attribute vec4 aSeed;
+uniform vec3 uCam;
+uniform float uPixelRatio;
+uniform vec3 uMouse;
+uniform float uProgress;
+varying float vFlap;
+varying float vSeason;
+void main(){
+  vec3 box=vec3(34.0,5.0,38.0);
+  float t=uTime*.22+aSeed.w*18.0;
+  vec3 p=aSeed.xyz*box+vec3(sin(t+aSeed.x*8.0)*1.2, sin(t*2.1+aSeed.y*7.0)*.45, cos(t*.8+aSeed.z*8.0)*1.2);
+  vec3 minC=vec3(uCam.x-box.x*.5,uCam.y-2.0,uCam.z-box.z+5.0);
+  vec3 wp=minC+mod(p,box);
+  vec3 wind=sampleWind(wp.xz); wp.xz+=wind.xy*wind.z*.35;
+  vec2 cursor=wp.xz-uMouse.xz; float avoid=exp(-dot(cursor,cursor)*.2);
+  wp.xz+=normalize(cursor+vec2(.001))*avoid*.8;
+  wp.y+=terrainH(wp.xz)+.8;
+  vFlap=.28+.72*abs(sin(uTime*15.0+aSeed.w*50.0));
+  float gold=1.0-smoothstep(.24,.31,uProgress);
+  float dawn=smoothstep(.82,.9,uProgress);
+  vSeason=max(gold,dawn)*(1.0-uNight);
+  vec4 mv=viewMatrix*vec4(wp,1.0); gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp((12.0+aSeed.w*8.0)*uPixelRatio/-mv.z*8.0,2.0,22.0);
+}
+`;
+
+export const butterflyFrag = /* glsl */ `
+varying float vFlap; varying float vSeason;
+void main(){
+  vec2 q=(gl_PointCoord-.5)*2.0; q.x/=max(vFlap,.18);
+  float wing=max(length((q-vec2(-.28,0.0))*vec2(.78,1.25)),length((q-vec2(.28,0.0))*vec2(.78,1.25)));
+  float wings=1.0-smoothstep(.48,.68,wing);
+  float body=1.0-smoothstep(.055,.12,length(q));
+  float a=max(wings,body)*vSeason;
+  if(a<.08) discard;
+  vec3 col=mix(vec3(.96,.68,.24),vec3(.96,.83,.61),smoothstep(0.0,1.0,gl_PointCoord.y));
+  gl_FragColor=vec4(col,a);
+}
+`;
+
+export const birdVert = /* glsl */ `
+${common}
+attribute vec4 aSeed; uniform vec3 uCam; uniform float uPixelRatio;
+uniform float uProgress;
+varying float vSeason;
+void main(){
+  float t=fract(uTime*.045+aSeed.w*.22);
+  float side=step(.5,aSeed.x)*2.0-1.0;
+  vec3 wp=vec3(uCam.x-side*38.0+t*side*76.0, uCam.y+4.0+aSeed.y*9.0+sin(t*6.283+aSeed.z*8.0)*1.1, uCam.z-22.0-aSeed.z*18.0);
+  vec3 wind=sampleWind(wp.xz); wp.xz+=wind.xy*wind.z*.3;
+  vSeason=smoothstep(.27,.34,uProgress)*(1.0-smoothstep(.47,.55,uProgress));
+  vec4 mv=viewMatrix*vec4(wp,1.0);gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp((9.0+aSeed.w*6.0)*uPixelRatio/-mv.z*8.0,2.0,18.0);
+}
+`;
+
+export const birdFrag = /* glsl */ `
+varying float vSeason;
+float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.0,1.0);return length(p-a-h*d);}
+void main(){vec2 p=gl_PointCoord;float d=min(seg(p,vec2(.08,.62),vec2(.5,.3)),seg(p,vec2(.5,.3),vec2(.92,.62)));float a=(1.0-smoothstep(.045,.09,d))*vSeason;if(a<.08)discard;gl_FragColor=vec4(vec3(.035,.035,.05),a);}
+`;
+
+export const rockVert = /* glsl */ `
+${common}
+varying vec3 vWorld; varying vec3 vNormal;
+void main(){mat4 m=modelMatrix*instanceMatrix;vec4 wp=m*vec4(position,1.0);vWorld=wp.xyz;vNormal=normalize(mat3(m)*normal);gl_Position=projectionMatrix*viewMatrix*wp;}
+`;
+
+export const rockFrag = /* glsl */ `
+${common}
+uniform vec3 uGround;varying vec3 vWorld;varying vec3 vNormal;
+void main(){
+  vec3 N=normalize(vNormal);
+  float light=.35+.65*max(dot(N,normalize(uSunDir+vec3(0,.3,0))),0.0);
+  float grain=.82+.18*fbm(vWorld.xz*4.0);
+  vec3 col=mix(uGround*.55,uAmbient*.72,.35)*light*grain;
+  col=applyFog(col,vWorld,cameraPosition);
+  gl_FragColor=vec4(col,1.0);
+  #include <colorspace_fragment>
 }
 `;
